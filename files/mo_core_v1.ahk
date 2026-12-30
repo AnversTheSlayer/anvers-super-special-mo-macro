@@ -135,12 +135,13 @@ ReadBars(pic, b, dx, dy, ByRef top, ByRef low) {
 }
 
 ; Filled fraction 0..1. Grey is empty; pure red is recoverable HP and does not count.
+; Stamina fades from blue to red in combat, passing a dull violet: any colour counts, dark red (b below 75) does not.
 ; dx, dy = position of the picture's corner inside the window the bar was found in.
 ReadBar(pic, bar, isHp, dx := 0, dy := 0) {
     n := 0, len := bar.r - bar.l + 1
     loop % len {
         pic.At(bar.l - dx + A_Index - 1, bar.y - dy, r, g, b)
-        if (isHp ? (g > 70 && Max(r, g) - b > 40) : (b - r > 40))
+        if (isHp ? (g > 70 && Max(r, g) - b > 40) : (b > 75 && Max(r, g, b) - Min(r, g, b) > 15))
             n++
     }
     return n / len > 0.985 ? 1.0 : n / len    ; ragged brush ends: a full bar never counts every pixel
@@ -225,6 +226,14 @@ FitSlots(pic, runs, y) {
                 break
             bottom++
         }
+        ; Something covers the lower part (bars still standing where another game window had them): look again later.
+        ok := 0, edge := bottom - w + 1 + w // 8
+        for _, r in same {
+            pic.At(r.x + Round(r.w * 0.88), Max(0, edge), cr, cg, cb)      ; right side: the slot number is on the left
+            ok += IsSlot(cr, cg, cb) || IsRed(cr, cg)
+        }
+        if (ok < same.Length() * 0.6)
+            continue
         return {x0: x0, pitch: pitch, w: w, top: bottom - w + 1, n: n}
     }
     return ""
