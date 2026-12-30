@@ -38,7 +38,7 @@ OnMessage(0x201, "PartGrabbed"), OnMessage(0x232, "PartDropped"), OnMessage(0x10
 
 ; ---------- options ----------
 
-; kind: int, bool, color, text, file (a picture in files\pictures). Values outside the limits or unreadable ones fall back to the default.
+; kind: int, bool, color, text, user (a Discord user ID), file (a picture in files\pictures). Values outside the limits or unreadable ones fall back to the default.
 Def(id, sec, val, kind, low := 0, high := 0) {
     Defs[id] := {sec: sec, val: val, kind: kind, low: low, high: high}
     Opt[id] := Clean(id, ReadOpt(OptFile(sec), id))
@@ -65,6 +65,8 @@ Clean(id, val) {
         return val = 1 ? 1 : val = 0 ? 0 : d.val
     if (d.kind = "color")
         return RegExMatch(val, "^[0-9A-Fa-f]{6}$") ? Format("{:U}", val) : d.val
+    if (d.kind = "user")      ; a Discord user ID, also when copied as a mention
+        return RegExMatch(Trim(val), "^(<@!?)?(\d{17,19})>?$", m) ? m2 : ""
     if (d.kind = "file")
         return RegExMatch(val, "i)^\w{1,30}\.(png|jpe?g|bmp|gif)$") ? val : ""
     return SubStr(RegExReplace(val, "[\r\n]"), 1, 40)
@@ -611,7 +613,7 @@ class Settings {
         t := RTrim(t, ",") "],""keys"":["
         for i, act in Actions
             t .= "{""id"":" Quote(act.id) ",""name"":" Quote(act.name) ",""group"":" Quote(act.group) ",""key"":" Quote(this.KeyName(act)) ",""game"":" Quote(NiceKey(act.send)) "},"
-        return RTrim(t, ",") "],""macros"":" MacrosJson() ",""rules"":" RulesJson() ",""profiles"":" ProfilesJson() ",""profile"":" Quote(Profile) ",""version"":" VERSION ",""update"":" Quote(UPDATE_URL = "" ? "" : Upd.text = "" ? "Looks for a new version at every start" : Upd.text) ",""news"":" NewsJson() ",""undo"":" UndoVersion() ",""share"":" Quote(Share) ",""guard"":" Quote(Guard.text) ",""linked"":" (GuardLink != "" ? 1 : 0) ",""open"":" (this.IsOpen() ? 1 : 0) ",""check"":" (Check.on ? 1 : 0) "}"
+        return RTrim(t, ",") "],""macros"":" MacrosJson() ",""rules"":" RulesJson() ",""profiles"":" ProfilesJson() ",""profile"":" Quote(Profile) ",""version"":" VERSION ",""update"":" Quote(UPDATE_URL = "" ? "" : Upd.text = "" ? "Looks for a new version at every start" : Upd.text) ",""news"":" NewsJson() ",""undo"":" UndoVersion() ",""share"":" Quote(Share) ",""guard"":" Quote(Guard.text) ",""swap"":" Quote(Swap.text) ",""swapping"":" (Swap.step != "" ? 1 : 0) ",""trainings"":" TrainingsJson() ",""regions"":" RegionsJson() ",""linked"":" (GuardLink != "" ? 1 : 0) ",""open"":" (this.IsOpen() ? 1 : 0) ",""check"":" (Check.on ? 1 : 0) "}"
     }
     KeyName(act) {
         return act.key != "" ? NiceKey(act.key) : act.id = "AutoM1" && UsesRealM1() ? "Left click" : ""
@@ -657,6 +659,8 @@ MenuCall(what, id := "", val := "") {
         later := Func("UpdateUndo")
     else if (InStr(what, "guard") = 1)
         later := Func("EditGuard").Bind(what)
+    else if (InStr(what, "swap") = 1)
+        later := Func("EditSwap").Bind(what)
     else if (InStr(what, "pic") = 1)
         later := Func("EditPics").Bind(what, id)
     else if (InStr(what, "code") = 1)

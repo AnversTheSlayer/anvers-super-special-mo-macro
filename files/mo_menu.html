@@ -20,7 +20,7 @@ h1 small { display:block; color:#c7c9cf; font:700 10px/13px Bahnschrift,"Segoe U
 h1 span,h2 { display:inline-block; transform:skewX(-10deg); font:normal 29px/32px Impact,"Arial Black",sans-serif; letter-spacing:1px }
 #nav { padding:1px 10px }
 .division { font:700 11px/14px Bahnschrift,"Segoe UI"; color:#9097a5; letter-spacing:1.7px; margin:10px 0 4px 12px; text-transform:uppercase }
-#nav button { display:block; width:100%; height:29px; padding:0 10px 0 12px; margin:0; text-align:left; color:#bdc3cc; font-weight:500; border-radius:3px; position:relative }
+#nav button { display:block; width:100%; height:27px; padding:0 10px 0 12px; margin:0; text-align:left; color:#bdc3cc; font-weight:500; border-radius:3px; position:relative }
 #nav button:hover { background:#20242b; color:white }
 #nav .on { font-weight:700 }
 #nav .on:after { content:""; position:absolute; width:4px; height:13px; top:8px; right:14px; background:currentColor; box-shadow:6px 0 currentColor; transform:skewX(-21deg); opacity:.4 }
@@ -251,7 +251,7 @@ p:last-child { margin-bottom:0 }
 <canvas id="fx" width="780" height="620"></canvas>
 <script>
 var D = null, page = "Features", opened = "", mac = 0, modes = ["Once", "While held", "Toggle"], acts = {tap: "Press", down: "Hold down", up: "Let go", wait: "Wait", ready: "Ready skill"}, sure = false, recSure = false, sureProf = 0, sureUndo = false, main = document.getElementById("main"), nav = document.getElementById("nav");
-var pages = ["Features", "Skills", "Macros", "Rules", "Warnings", "While away", "Profiles", "Keys", "On screen", "Pictures", "Style", "Menu look", "Screen check"], fonts = ["Bahnschrift", "Segoe UI", "Arial", "Calibri", "Comic Sans MS", "Consolas", "Impact", "Tahoma", "Verdana"];
+var pages = ["Features", "Skills", "Macros", "Rules", "Warnings", "While away", "Auto train", "Profiles", "Keys", "On screen", "Pictures", "Style", "Menu look", "Screen check"], fonts = ["Bahnschrift", "Segoe UI", "Arial", "Calibri", "Comic Sans MS", "Consolas", "Impact", "Tahoma", "Verdana"];
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
 function o(id) { return D.opt[id]; }
 function call(what, id, val) { window.ahk(what, id === undefined ? "" : id, val === undefined ? "" : String(val)); }
@@ -260,6 +260,7 @@ function num(id, step) { return '<span class="num"><button data-do="step" data-i
 function sw(id, tip) { return '<button class="sw" title="' + tip + '" aria-label="' + tip + '" style="background:#' + o(id) + '" data-do="color" data-id="' + id + '"></button>'; }
 function row(inner, off) { return '<div class="row' + (off ? " off" : "") + '">' + inner + '</div>'; }
 function label(t, note) { return '<div class="name">' + esc(t) + (note ? '<small>' + esc(note) + '</small>' : '') + '</div>'; }
+function keyOf(id) { return D.keys.filter(function (k) { return k.id == id; })[0].key; }
 function setKey() { return D.keys.filter(function (k) { return k.id == "Settings"; })[0].key || "Settings in the tray"; }
 function f(label, inner) { return '<div class="f"><label>' + label + '</label>' + inner + '</div>'; }
 function txt(id) { return '<input class="txt" data-id="' + id + '" value="' + esc(o(id)) + '">'; }
@@ -274,6 +275,7 @@ var marks = {
   "Rules":"M3 5h6v5H3zM15 14h6v5h-6zM6 10v5q0 2 2 2h7M12 7h8m-3-3 3 3-3 3",
   "Warnings":"M4 17h16l-2-3v-4a6 6 0 0 0-12 0v4zM10 20q2 2 4 0M12 2v2",
   "While away":"M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5zM12 7v5l3 2",
+  "Auto train":"M2 9h3v6H2zM5 6h3v12H5zM8 11h8v2H8zM16 6h3v12h-3zM19 9h3v6h-3z",
   "Profiles":"M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0zM4 21a8 6 0 0 1 16 0z",
   "Keys":"M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2zM6 9h.4M10 9h.4M14 9h.4M18 9h.4M6 12h.4M10 12h.4M14 12h.4M18 12h.4M8 15h8",
   "On screen":"M4 4h16q1 0 1 1v11q0 1-1 1H4q-1 0-1-1V5q0-1 1-1zM8 21h8m-4-4v4M6 8h7M6 11h4",
@@ -290,7 +292,7 @@ function icon(id, size) {
   size = size || 18;
   return '<svg class="icon" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="' + marks[id] + '"/></svg>';
 }
-function section(i) { return sections[i < 4 ? 0 : i < 8 ? 1 : 2]; }
+function section(i) { return sections[i < 4 ? 0 : i < 9 ? 1 : 2]; }
 function note(s) { return '<p class="note" style="margin-top:12px">' + icon("info",17) + '<span>' + s + '</span></p>'; }
 function empty(s) { return '<div class="empty">' + icon(page,24) + s + '</div>'; }
 function preview(id, extraClass) {
@@ -344,13 +346,29 @@ var draw = {
   },
   "While away": function () {
     var on = o("GuardOn") == 1;
-    return '<p>While you train away from your PC, get Discord alerts with a picture of the game.</p>' + (D.guard ? '<p class="said">' + esc(D.guard) + '</p>' : "") + '<div class="list">' +
+    return '<p>While you train away from your PC, get Discord alerts with a picture of the game.</p>' + (D.guard ? '<p class="said">' + esc(D.guard) + '</p>' : "") + '<h3>Discord</h3><div class="list">' +
       row(tog("GuardOn") + label("Macro guard", D.linked ? "Webhook link saved" : "Needs a Discord webhook link first"), !on) +
-      row(label("Discord webhook", "Copy the link in Discord. Keep it private.") + (D.linked ? '<button class="btn small" data-do="guardForget">Remove</button><button class="btn small" data-do="guardTest">Send a test</button>' : "") + '<button class="btn small ' + (D.linked ? "" : "hot") + '" data-do="guardPaste">Paste link</button>') +
+      row(label("Webhook", "Copy the link in Discord. Keep it private.") + (D.linked ? '<button class="btn small" data-do="guardForget">Remove</button><button class="btn small" data-do="guardTest">Send a test</button>' : "") + '<button class="btn small ' + (D.linked ? "" : "hot") + '" data-do="guardPaste">Paste link</button>') +
+      row(tog("GuardPing") + label("Ping me", o("GuardUser") ? "Pings this user ID" : "Pings @everyone until you add your user ID") + '<input class="txt" style="width:178px" maxlength="24" placeholder="User ID, numbers only" data-id="GuardUser" value="' + esc(o("GuardUser")) + '">', o("GuardPing") != 1) + '</div><h3>When you are away</h3><div class="list">' +
       row(label("You are away after", "A key press or mouse movement ends it") + num("GuardAway", 5) + '<span class="unit">s</span>') + '</div><h3>Tell me when</h3><div class="list">' +
       row(tog("GuardHit") + label("Someone attacks me", "You lose HP")) + row(tog("GuardStall") + label("The training stops", "Stamina does not move for") + num("GuardStallMin", 1) + '<span class="unit">min</span>') +
-      row(tog("GuardGone") + label("I am not in the game any more", "Kicked, disconnected or closed")) + row(tog("GuardPing") + label("Ping me", "With @everyone, so your phone rings")) + '</div><h3>Anti-AFK</h3><div class="list">' +
+      row(tog("GuardGone") + label("I am not in the game any more", "Kicked, disconnected or closed")) + '</div><h3>Anti-AFK</h3><div class="list">' +
       row(tog("AfkOn") + label("Click in the game every 10 minutes", "Only when nothing else was pressed there"), o("AfkOn") != 1) + '</div>' + note("Other windows can cover the game. Keep it open and unminimized. Alerts show the entire game window, including chat.");
+  },
+  "Auto train": function () {
+    return '<p>Starts the training of the game\'s own Macro menu, and joins another server for you.</p>' + (D.swap ? '<p class="said">' + esc(D.swap) + '</p>' : "") + '<h3>Training</h3><div class="list"><div class="more" style="padding-left:14px">' +
+      D.trainings.map(function (t, i) { return '<button class="btn small ' + (o("TrainKind") == i + 1 ? "hot" : "") + '" style="margin:0 8px 8px 0" data-do="set" data-id="TrainKind" data-val="' + (i + 1) + '">' + esc(t) + '</button>'; }).join("") + '</div>' +
+      row(label("Start it now", "Opens Macro, picks the training, presses START") + '<button class="btn small" style="margin-right:8px" data-do="swapTrain">Start</button>' + keyBtn("StartTrain", keyOf("StartTrain"))) +
+      row(tog("TrainOn") + label("Start it after joining", "When the macro has joined another server"), o("TrainOn") != 1) +
+      row(label("Loading time after Play", "Increase it if your PC loads slowly") + num("LoadWait", 5) + '<span class="unit">s</span>') + '</div><h3>Swap servers</h3><div class="list">' +
+      row(label("Swap now", "Uses the game's own server list") + (D.swapping ? '<button class="btn small hot" style="margin-right:8px" data-do="swapStop">Stop</button>' : '<button class="btn small" style="margin-right:8px" data-do="swapNow">' + (sure ? "Click again to leave" : "Swap") + '</button>') + keyBtn("SwapServer", keyOf("SwapServer"))) +
+      '<div class="more" style="padding-left:14px">' + D.regions.map(function (t, i) { return '<button class="btn small ' + (o("SwapRegion") == i + 1 && !o("SwapPlace") ? "hot" : "") + '" style="margin:0 8px 8px 0" data-do="set" data-id="SwapRegion" data-val="' + (i + 1) + '">' + esc(t) + '</button>'; }).join("") + '</div>' +
+      row(label("Only this country or city", "Goes before the region. Empty = use the region") + '<input class="txt" style="width:178px" maxlength="40" placeholder="Germany or Frankfurt" data-id="SwapPlace" value="' + esc(o("SwapPlace")) + '">') +
+      row(label("Players at most", "Full servers are always skipped") + num("SwapMax", 1)) +
+      row(tog("SwapHit") + label("When someone attacks me", "Only while you are away: you lose HP"), o("SwapHit") != 1) +
+      row(tog("SwapKick") + label("When I get disconnected", "Only while you are away: presses Reconnect"), o("SwapKick") != 1) +
+      row(label("Wait before Reconnect", "After a disconnect") + num("SwapWait", 5) + '<span class="unit">s</span>') + '</div>' +
+      note("Leaving in a fight can cost you in the game. The game stays open while it swaps. You are away after " + esc(o("GuardAway")) + " s without input, see <b>While away</b>.");
   },
   "Pictures": function () {
     var h = '<p>Your own pictures over the game. Clicks go through them.</p><div class="bar"><button class="btn ' + (D.moving ? "hot" : "") + '" data-do="move">' + icon("move",16) + (D.moving ? "Done moving" : "Move with the mouse") + '</button></div>', free = 0, some = "";
@@ -552,7 +570,7 @@ function render() {
   if (changed) {
     previous = page;
     nav.innerHTML = pages.map(function(p,i) {
-      return (i % 4 === 0 && i < 12 ? '<div class="division">' + section(i) + '</div>' : '') +
+      return (i === 0 || i === 4 || i === 9 ? '<div class="division">' + section(i) + '</div>' : '') +
         '<button class="' + (p == page ? "on" : "") + '" aria-current="' + (p == page ? "page" : "false") + '" data-do="page" data-id="' + p + '">' + icon(p) + p + '</button>';
     }).join("");
     document.getElementById("headline").innerHTML = '<small>MO Macro<i></i> ' + section(pages.indexOf(page)) + '</small><h2>' + page + '</h2>';
@@ -602,6 +620,7 @@ document.onclick = function (e) {
   else if (what == "macroRec" && !wasRec && D.macros[id - 1].steps.length) { recSure = true; render(); }
   else if (what == "macroDel" && !was) { sure = true; render(); }
   else if (what == "macroDel") { mac = 0; call(what, id); }
+  else if (what == "swapNow" && !was) { sure = true; render(); }
   else if (what == "undo" && !wasUndo) { sureUndo = true; render(); }
   else if (what == "profDel" && wasProf != id) { sureProf = id; render(); }
   else if (/^(macro|step|rule|prof)[A-Z]/.test(what)) call(what, id, el.getAttribute("data-val"));

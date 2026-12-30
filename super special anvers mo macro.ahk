@@ -34,6 +34,7 @@ global Defs := {}, Opt := {}
 #Include %A_ScriptDir%\files\mo_skills_v1.ahk
 #Include %A_ScriptDir%\files\mo_guard_v1.ahk
 #Include %A_ScriptDir%\files\mo_pictures_v1.ahk
+#Include %A_ScriptDir%\files\mo_train_v1.ahk
 
 ; send = game key this action presses. Actions without it are the macro's own.
 global Actions := [{id: "AutoM1", name: "Hold M1", key: "LButton", group: "Features"}
@@ -44,6 +45,8 @@ global Actions := [{id: "AutoM1", name: "Hold M1", key: "LButton", group: "Featu
     , {id: "Pause", name: "Pause / resume", key: "F7", group: "Macro"}
     , {id: "NextProfile", name: "Next profile", key: "", group: "Macro"}
     , {id: "HudSwitch", name: "Show / hide the display", key: "", group: "Macro"}
+    , {id: "StartTrain", name: "Start the training", key: "", group: "Macro"}
+    , {id: "SwapServer", name: "Swap servers (press twice)", key: "", group: "Macro"}
     , {id: "Light", name: "Light attack", key: "", send: "LButton", group: "Game keys"}
     , {id: "Heavy", name: "Heavy attack / guard break", key: "", send: "RButton", group: "Game keys"}
     , {id: "Dash", name: "Dash", key: "", send: "q", group: "Game keys"}
@@ -164,6 +167,10 @@ BindKeys() {
                 Bind(act.key, Func("TogglePause"))
             else if (act.id = "NextProfile")
                 Bind(act.key, Func("NextProfile"))
+            else if (act.id = "StartTrain")
+                Bind(act.key, Func("TrainKey"))
+            else if (act.id = "SwapServer")
+                Bind(act.key, Func("SwapKey"))
             else if (act.id = "AutoRun")
                 Bind("*" act.key, Func("RunKey")), Bind("*" act.key " up", Func("RunKeyUp"))
             else if act.fm

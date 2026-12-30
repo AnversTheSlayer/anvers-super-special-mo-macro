@@ -2,7 +2,7 @@
 ; While you are away: the guard sends a Discord message with a picture of the game when something goes wrong,
 ; and anti-AFK clicks in the game now and then. These settings are for all profiles together.
 
-Def("GuardOn", "Guard", 0, "bool"), Def("GuardHit", "Guard", 1, "bool"), Def("GuardStall", "Guard", 1, "bool"), Def("GuardGone", "Guard", 1, "bool"), Def("GuardPing", "Guard", 0, "bool")
+Def("GuardOn", "Guard", 0, "bool"), Def("GuardHit", "Guard", 1, "bool"), Def("GuardStall", "Guard", 1, "bool"), Def("GuardGone", "Guard", 1, "bool"), Def("GuardPing", "Guard", 0, "bool"), Def("GuardUser", "Guard", "", "user")
 Def("GuardAway", "Guard", 45, "int", 10, 3600), Def("GuardStallMin", "Guard", 10, "int", 1, 120), Def("AfkOn", "Guard", 0, "bool")
 ; Who has the webhook link can post in that channel. So it is no option: it never gets into share codes or the settings page.
 global GuardLink := ReadLink()
@@ -24,7 +24,7 @@ AwayTick() {
 ; ---------- guard ----------
 
 GuardTick(now) {
-    if (!Opt.GuardOn || GuardLink = "" || A_TimeIdlePhysical < Opt.GuardAway * 1000) {
+    if (!((Opt.GuardOn && GuardLink != "") || Opt.SwapHit || Opt.SwapKick) || Swap.step != "" || A_TimeIdlePhysical < Opt.GuardAway * 1000) {
         Guard.on := false
         return
     }
@@ -34,7 +34,9 @@ GuardTick(now) {
             return
         Guard.on := true, Guard.bars := "", Guard.tryBars := 0, Guard.saw := false, Guard.top := -1, Guard.low := 0, Guard.st := -1, Guard.stAt := now, Guard.seenAt := now, Guard.sent := {}
     }
-    top := low := -1
+    SwapWatch(hwnd, now), top := low := -1
+    if (Swap.step != "")
+        return
     if hwnd
         GuardRead(hwnd, now, top, low)
     if (top < 0) {
@@ -50,6 +52,10 @@ GuardTick(now) {
         if Opt.GuardHit
             GuardSend("hit", "You are losing HP: " Round(Guard.top * 100) "% to " Round(top * 100) "%.", hwnd, now)
         Guard.top := top, Guard.low := 0
+        if Opt.SwapHit
+            SwapStart(hwnd)
+        if (Swap.step != "")
+            return
     }
     if (Abs(low - Guard.st) > 0.01)
         Guard.st := low, Guard.stAt := now
@@ -82,13 +88,13 @@ GameShot(hwnd) {
 }
 ; The same thing is reported once in 5 minutes.
 GuardSend(kind, text, hwnd, now) {
-    if (Guard.req || now - Guard.failed < 60000 || (Guard.sent.HasKey(kind) && now - Guard.sent[kind] < 300000))
+    if (!Opt.GuardOn || GuardLink = "" || Guard.req || now - Guard.failed < 60000 || (Guard.sent.HasKey(kind) && now - Guard.sent[kind] < 300000))
         return
     Guard.sent[kind] := now, LinkSend(text, hwnd ? GameShot(hwnd) : "", Opt.GuardPing)
 }
 LinkSend(text, pic, ping := false) {
-    text := (ping ? "@everyone " : "") "**Macro guard**: " text
-    json := "{""content"":" Quote(text) ",""allowed_mentions"":{""parse"":[" (ping ? """everyone""" : "") "]}}"
+    who := Opt.GuardUser, text := (!ping ? "" : who = "" ? "@everyone " : "<@" who "> ") "**Macro guard**: " text
+    json := "{""content"":" Quote(text) ",""allowed_mentions"":{""parse"":[" (ping && who = "" ? """everyone""" : "") "]" (ping && who != "" ? ",""users"":[""" who """]" : "") "}}"
     try {
         body := LinkBody(json, pic, "mo" A_TickCount "x" A_Now)
         Guard.req := ComObjCreate("WinHttp.WinHttpRequest.5.1"), Guard.req.SetTimeouts(10000, 10000, 20000, 20000)
@@ -199,6 +205,6 @@ EditGuard(what) {
         GuardLink := "", Guard.text := "Link removed"
         IniDelete %BASE%, Guard, Link
     } else if (what = "guardTest" && GuardLink != "" && !Guard.req)
-        hwnd := WinExist(GAME), LinkSend("this is a test." (hwnd ? "" : " The game is not open, so there is no picture."), hwnd ? GameShot(hwnd) : "")
+        hwnd := WinExist(GAME), LinkSend("this is a test." (hwnd ? "" : " The game is not open, so there is no picture."), hwnd ? GameShot(hwnd) : "", Opt.GuardPing && Opt.GuardUser != "")      ; a test never pings everyone
     Settings.Push()
 }
