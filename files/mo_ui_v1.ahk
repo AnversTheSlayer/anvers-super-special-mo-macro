@@ -387,9 +387,10 @@ class Settings {
             this.Make()
         this.Push()
         Gui MoMenu:Show, w780 h580, Super Special Anvers MO Macro
+        this.Push()      ; again, now that it is visible: the Screen check page starts then
     }
     Close() {
-        Hud.Move(false)
+        Hud.Move(false), CheckOpen(false), Share := ""
         Gui MoMenu:Hide
     }
     Make() {
@@ -428,7 +429,7 @@ class Settings {
         t := RTrim(t, ",") "],""keys"":["
         for i, act in Actions
             t .= "{""id"":" Quote(act.id) ",""name"":" Quote(act.name) ",""group"":" Quote(act.group) ",""key"":" Quote(this.KeyName(act)) ",""game"":" Quote(NiceKey(act.send)) "},"
-        return RTrim(t, ",") "],""macros"":" MacrosJson() ",""rules"":" RulesJson() ",""profiles"":" ProfilesJson() ",""profile"":" Quote(Profile) ",""version"":" VERSION ",""update"":" Quote(UPDATE_URL = "" ? "" : Upd.text = "" ? "Looks for a new version at every start" : Upd.text) "}"
+        return RTrim(t, ",") "],""macros"":" MacrosJson() ",""rules"":" RulesJson() ",""profiles"":" ProfilesJson() ",""profile"":" Quote(Profile) ",""version"":" VERSION ",""update"":" Quote(UPDATE_URL = "" ? "" : Upd.text = "" ? "Looks for a new version at every start" : Upd.text) ",""news"":" NewsJson() ",""undo"":" UndoVersion() ",""share"":" Quote(Share) ",""check"":" (Check.on ? 1 : 0) "}"
     }
     KeyName(act) {
         return act.key != "" ? NiceKey(act.key) : act.id = "AutoM1" && UsesRealM1() ? "Left click" : ""
@@ -452,6 +453,10 @@ NiceKey(key) {
 
 ; Called by the page. Work that waits for the user runs in a timer, so the page is not blocked.
 MenuCall(what, id := "", val := "") {
+    if (what = "check") {
+        CheckOpen(val = 1)
+        return
+    }
     if (what = "set" && Defs.HasKey(id))
         SetOpt(id, val), later := Func("PushMenu")
     else if (InStr(what, "macro") = 1 || InStr(what, "step") = 1)
@@ -465,7 +470,11 @@ MenuCall(what, id := "", val := "") {
     else if (what = "color" && Defs[id].kind = "color")
         later := Func("PickColor").Bind(id)
     else if (what = "update")
-        UpdateCheck(), later := Func("PushMenu")
+        UpdateCheck(true), later := Func("PushMenu")
+    else if (what = "undo")
+        later := Func("UpdateUndo")
+    else if (InStr(what, "code") = 1)
+        later := Func("ShareEdit").Bind(what, id)
     else if (what = "move")
         Hud.Move(!Hud.moving), later := Func("PushMenu")
     else if (what = "reset")

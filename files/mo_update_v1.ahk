@@ -1,22 +1,49 @@
 ﻿#Requires AutoHotkey v1.1.33+
 ; Updates: looks at the start whether a newer version was published, checks every file and installs it.
-; Both lines below are filled in by publish.py. Without an address nothing is looked up.
-global VERSION := 1
+; The lines below are filled in by publish.py. Without an address nothing is looked up.
+global VERSION := 2
 global UPDATE_URL := "https://raw.githubusercontent.com/AnversTheSlayer/anvers-super-special-mo-macro/main/"
+global NEWS := {}
+NEWS[1] := "First version"
+NEWS[2] := "Block now comes before M1, Q and macros. New: combo finisher, macros that stop when you get hit, FM1 and FM2 on one key, share codes for macros and profiles, a Screen check page. Fixed: HP could read as 0 when the bar was hidden."
 global Upd := {text: ""}
 
 UpdateStart() {
     IniRead seen, %BASE%, Update, Seen, %VERSION%
-    if (seen != VERSION)
-        TrayTip Super Special Anvers MO Macro, Updated to version %VERSION%., 5
+    if (seen != VERSION) {
+        IniWrite %seen%, %BASE%, Update, From
+        text := "Updated to version " VERSION "."
+        for i, n in NewsList()
+            text .= "`n" NEWS[n]
+        text := SubStr(text, 1, 250)
+        TrayTip Super Special Anvers MO Macro, %text%, 10
+    }
     IniWrite %VERSION%, %BASE%, Update, Seen
     if Opt.AutoUpdate
         UpdateCheck()
 }
-UpdateCheck() {
-    if (UPDATE_URL = "" || Upd.req)
+; The versions since the one before the last update, newest first.
+NewsList() {
+    IniRead from, %BASE%, Update, From, % VERSION - 1
+    if from is not integer
+        from := VERSION - 1
+    list := []
+    Loop % Max(0, Min(VERSION - from, 20))
+        if NEWS.HasKey(n := VERSION - A_Index + 1)
+            list.Push(n)
+    return list
+}
+NewsJson() {
+    t := ""
+    for i, n in NewsList()
+        t .= (i > 1 ? "," : "") "{""v"":" n ",""text"":" Quote(NEWS[n]) "}"
+    return "[" t "]"
+}
+; asked = by the user, who then also gets a version again that was undone or did not install.
+UpdateCheck(asked := false) {
+    if (UPDATE_URL = "" || Upd.req || Upd.ready)
         return
-    Upd := {text: "Looking for a new version", i: 0, files: [], new: 0}
+    Upd := {text: "Looking for a new version", i: 0, files: [], new: 0, asked: asked}
     UpdateGet("latest.txt?" A_Now)
 }
 UpdateGet(path) {
@@ -52,7 +79,10 @@ UpdateTick() {
             if (Upd.new <= VERSION)
                 return UpdateEnd("You have the newest version")
             IniRead tried, %BASE%, Update, Tried, 0
-            if (tried = Upd.new)      ; installed before and still old: do not go round in circles
+            IniRead undone, %BASE%, Update, Undone, 0
+            if (undone = Upd.new && !Upd.asked)
+                return UpdateEnd("You went back from version " Upd.new ". Check now installs it again")
+            if (tried = Upd.new && !Upd.asked)      ; installed before and still old: do not go round in circles
                 return UpdateEnd("Version " Upd.new " could not be installed")
             UpdateClean()
             FileCreateDir %A_ScriptDir%\files\update\files
@@ -67,7 +97,7 @@ UpdateTick() {
     Upd.i += 1
     if (Upd.i <= Upd.files.Length())
         return UpdateGet(Upd.files[Upd.i].path "?" Upd.new)
-    Upd.text := "Version " Upd.new " is ready, it is installed as soon as you press nothing", Settings.Push()
+    Upd.text := "Version " Upd.new " is ready, it is installed as soon as you close this and press nothing", Upd.ready := true, Settings.Push()
     SetTimer UpdateInstall, 500
 }
 ; First line "version N", then "sha256 path" per file. Only the macro's own kinds of files are taken.
@@ -88,24 +118,62 @@ UpdateInstall() {
     if (Settings.IsOpen() || Rec.on || Tip.m1 || Tip.q || MacroRunning() || Held.Count() || A_TimeIdlePhysical < 2000)
         return
     SetTimer UpdateInstall, Off
-    dir := A_ScriptDir "\files\update\", bad := false
-    FileCreateDir %dir%old\files
+    dir := A_ScriptDir "\files\update\", paths := []
     IniWrite % Upd.new, %BASE%, Update, Tried
     for i, f in Upd.files
-        if FileExist(A_ScriptDir "\" f.path) {
-            FileCopy % A_ScriptDir "\" f.path, % dir "old\" f.path, 1
+        paths.Push(f.path)
+    if !UpdateCopy(dir, paths)
+        return UpdateEnd("The update could not be written, nothing was changed")
+    ; What was replaced stays, so that the user can go back.
+    FileRemoveDir %A_ScriptDir%\files\previous, 1
+    FileMoveDir %dir%old, %A_ScriptDir%\files\previous
+    IniWrite %VERSION%, %BASE%, Update, Previous
+    IniDelete %BASE%, Update, Undone
+    UpdateClean()
+    Reload
+}
+; Copies files of the macro over the ones in use, all or none. The replaced ones end up in files\update\old.
+UpdateCopy(from, paths) {
+    old := A_ScriptDir "\files\update\old\", bad := false
+    FileCreateDir %old%files
+    for i, path in paths
+        if FileExist(A_ScriptDir "\" path) {
+            FileCopy % A_ScriptDir "\" path, % old path, 1
             bad := bad || ErrorLevel
         }
     if !bad
-        for i, f in Upd.files {
-            FileCopy % dir f.path, % A_ScriptDir "\" f.path, 1
+        for i, path in paths {
+            FileCopy % from path, % A_ScriptDir "\" path, 1
             bad := bad || ErrorLevel
         }
-    if bad {
-        for i, f in Upd.files
-            FileCopy % dir "old\" f.path, % A_ScriptDir "\" f.path, 1
-        return UpdateEnd("The update could not be written, nothing was changed")
-    }
+    if bad
+        for i, path in paths
+            FileCopy % old path, % A_ScriptDir "\" path, 1
+    return !bad
+}
+; The version that "Go back" brings, 0 when there is none.
+UndoVersion() {
+    IniRead n, %BASE%, Update, Previous, 0
+    if n is not integer
+        return 0
+    return n < VERSION && FileExist(A_ScriptDir "\files\previous\files\mo_update_v1.ahk") ? n : 0
+}
+UpdateUndo() {
+    if (!(n := UndoVersion()) || Rec.on)
+        return
+    SetTimer UpdateTick, Off
+    SetTimer UpdateInstall, Off
+    from := A_ScriptDir "\files\previous\", paths := []
+    Loop Files, %from%*.ahk
+        paths.Push(A_LoopFileName)
+    Loop Files, %from%files\*.*
+        paths.Push("files\" A_LoopFileName)
+    UpdateClean()
+    if !UpdateCopy(from, paths)
+        return UpdateEnd("The older version could not be written, nothing was changed")
+    IniWrite %VERSION%, %BASE%, Update, Undone
+    IniWrite %n%, %BASE%, Update, Seen
+    FileRemoveDir %A_ScriptDir%\files\previous, 1
     UpdateClean()
     Reload
 }

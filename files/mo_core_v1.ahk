@@ -69,24 +69,24 @@ class Shot {
 
 ; Finds both bars by their left ends: orange (HP) directly above light blue (stamina).
 ; Returns "" when the HUD is not visible.
-FindBars(pic) {
+FindBars(pic) {      ; "top" is the HP bar: a variable called hp would be the global Hp
     x := 0
     while (x < pic.w * 0.2) {
-        hp := 0, run := 0
+        top := 0, run := 0
         loop % pic.h {
             y := A_Index - 1
             pic.At(x, y, r, g, b)
-            want := hp ? (r < 110 && g > 150 && b > 200) : (r > 215 && g > 115 && g < 170 && b < 100)
+            want := top ? (r < 110 && g > 150 && b > 200) : (r > 215 && g > 115 && g < 170 && b < 100)
             if (want) {
                 run++
                 continue
             }
-            if (run >= 8 && !hp)
-                hp := {mid: y - 1 - run // 2, end: y, run: run}
-            else if (run >= 8 && Abs(run - hp.run) <= hp.run * 0.35)
-                return {hp: BarSpan(pic, x, hp.mid), st: BarSpan(pic, x, y - 1 - run // 2)}
-            if (hp && y - hp.end > hp.run * 2)
-                hp := 0
+            if (run >= 8 && !top)
+                top := {mid: y - 1 - run // 2, end: y, run: run}
+            else if (run >= 8 && Abs(run - top.run) <= top.run * 0.35)
+                return {hp: BarSpan(pic, x, top.mid), st: BarSpan(pic, x, y - 1 - run // 2)}
+            if (top && y - top.end > top.run * 2)
+                top := 0
             run := 0
         }
         x += 2

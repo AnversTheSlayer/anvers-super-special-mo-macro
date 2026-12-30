@@ -15,30 +15,45 @@ LoadMacros() {
         IniRead line, %INI%, Macros, %A_Index%, %A_Space%
         if (line = "")
             break
-        part := StrSplit(line, "`t"), m := NewMacro(part[4])
-        m.mode := part[1] = 1 || part[1] = 2 ? part[1] + 0 : 0, m.on := part[2] != 0, keys := StrSplit(part[3], " ")
-        m.key := GetKeyVK(keys[1]) ? keys[1] : "", m.key2 := m.key != "" && GetKeyVK(keys[2]) ? keys[2] : ""
-        Loop % Max(0, part.Length() - 4) {
-            text := part[A_Index + 4], at := InStr(text, ":"), step := CleanStep(SubStr(text, 1, at - 1), SubStr(text, at + 1))
-            if step
-                m.steps.Push(step)
-        }
-        Macros.Push(m)
+        Macros.Push(MacroFrom(line))
     }
+}
+; "hit:5" between the steps = stop when 5% HP is lost. It stands there because older versions skip steps they do not know.
+MacroFrom(line) {
+    part := StrSplit(line, "`t"), m := NewMacro(part[4])
+    m.mode := part[1] = 1 || part[1] = 2 ? part[1] + 0 : 0, m.on := part[2] != 0, keys := StrSplit(part[3], " ")
+    m.key := GetKeyVK(keys[1]) ? keys[1] : "", m.key2 := m.key != "" && GetKeyVK(keys[2]) ? keys[2] : ""
+    Loop % Max(0, part.Length() - 4) {
+        text := part[A_Index + 4], at := InStr(text, ":"), do := SubStr(text, 1, at - 1), arg := SubStr(text, at + 1)
+        if (do = "hit")
+            m.hit := CleanHit(arg)
+        else if (m.steps.Length() < 400 && step := CleanStep(do, arg))
+            m.steps.Push(step)
+    }
+    return m
+}
+MacroLine(m) {
+    line := m.mode "`t" m.on "`t" Trim(m.key " " m.key2) "`t" m.name (m.hit ? "`thit:" m.hit : "")
+    for j, step in m.steps
+        line .= "`t" step.do ":" step.arg
+    return line
+}
+CleanHit(val) {
+    if val is not number
+        return 0
+    return Min(Max(Round(val), 0), 99)
 }
 SaveMacros() {
     ReleaseHeld()
     for i, m in Macros {
-        line := m.mode "`t" m.on "`t" Trim(m.key " " m.key2) "`t" m.name
-        for j, step in m.steps
-            line .= "`t" step.do ":" step.arg
+        line := MacroLine(m)
         IniWrite %line%, %INI%, Macros, %i%
     }
     IniDelete %INI%, Macros, % Macros.Length() + 1
     BindKeys()
 }
 NewMacro(name) {
-    return {name: SubStr(RegExReplace(name, "[[:cntrl:]]"), 1, 40), key: "", key2: "", at1: -1000000000.0, at2: -1000000000.0, down1: false, down2: false, mode: 0, on: 1, steps: [], running: false, last: -1000000000.0, down: {}}
+    return {name: SubStr(RegExReplace(name, "[[:cntrl:]]"), 1, 40), key: "", key2: "", at1: -1000000000.0, at2: -1000000000.0, down1: false, down2: false, mode: 0, on: 1, steps: [], hit: 0, top: -1, hits: 0, again: false, running: false, last: -1000000000.0, down: {}}
 }
 ; "" when it makes no sense. A step without a key yet is kept, and skipped when the macro runs.
 CleanStep(do, arg) {
@@ -67,6 +82,10 @@ MacroDown(m) {
     MacroFire(m)
 }
 MacroFire(m) {
+    if (Blocking && !UsesBlockKey(m)) {      ; one that runs while held starts after the block
+        m.again := m.mode = 1
+        return
+    }
     if !m.running
         MacroStart(m)
     else if (m.mode = 2)
@@ -75,7 +94,7 @@ MacroFire(m) {
         Note(m.name (m.running ? " on" : " off"))
 }
 MacroUp(m) {
-    m.last := -1000000000.0
+    m.last := -1000000000.0, m.again := false
     if (m.mode = 1)
         MacroStop(m)
 }
@@ -105,7 +124,7 @@ MacroStart(m) {
     }
     if m.mode       ; a round without any wait would lock up the macro
         m.todo.Push({do: "wait", arg: 10})
-    m.pos := 1, m.next := NowMs(), m.running := m.todo.Length() > 0
+    m.pos := 1, m.next := NowMs(), m.running := m.todo.Length() > 0, m.top := Hp, m.hits := 0
     MacroStep(m)
 }
 MacroStop(m) {
@@ -156,6 +175,8 @@ ReadySlot(slots) {
     return ""
 }
 UsesSlots() {
+    if (Check.on || (Opt.FinOn && Opt.FinKind))
+        return true
     for i, m in Macros
         if m.on
             for j, step in m.steps
@@ -164,6 +185,9 @@ UsesSlots() {
     return false
 }
 MacroRunning() {
+    for i, m in Extra
+        if m.running
+            return true
     for i, m in Macros
         if m.running
             return true
@@ -243,6 +267,8 @@ EditMacro(what, at, val) {
         m.mode := val = 1 || val = 2 ? val + 0 : 0
     else if (what = "macroOn")
         m.on := !m.on
+    else if (what = "macroHit")
+        m.hit := CleanHit(val)
     else if (what = "macroRec")
         return RecStart(m)
     else if (what = "stepAdd") {
@@ -265,7 +291,7 @@ EditMacro(what, at, val) {
 MacrosJson() {
     t := ""
     for i, m in Macros {
-        t .= (i > 1 ? "," : "") "{""name"":" Quote(m.name) ",""key"":" Quote(NiceKey(m.key) (m.key2 != "" ? " + " NiceKey(m.key2) : "")) ",""mode"":" m.mode ",""on"":" m.on ",""steps"":["
+        t .= (i > 1 ? "," : "") "{""name"":" Quote(m.name) ",""key"":" Quote(NiceKey(m.key) (m.key2 != "" ? " + " NiceKey(m.key2) : "")) ",""mode"":" m.mode ",""on"":" m.on ",""hit"":" m.hit ",""steps"":["
         for j, step in m.steps
             t .= (j > 1 ? "," : "") "{""do"":" Quote(step.do) ",""arg"":" Quote(step.do = "wait" || step.do = "ready" ? step.arg : NiceKey(step.arg)) "}"
         t .= "]}"

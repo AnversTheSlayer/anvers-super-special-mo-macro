@@ -11,8 +11,15 @@ LoadRules() {
         IniRead line, %INI%, Rules, %A_Index%, %A_Space%
         if (line = "")
             break
-        part := StrSplit(line, "`t"), Rules.Push(NewRule(part[1], part[2], part[3], part[4], part[5]))
+        Rules.Push(RuleFrom(line))
     }
+}
+RuleFrom(line) {
+    part := StrSplit(line, "`t")
+    return NewRule(part[1], part[2], part[3], part[4], part[5])
+}
+RuleLine(r) {
+    return r.on "`t" r.bar "`t" r.pct "`t" r.act "`t" r.key
 }
 NewRule(on, bar, pct, act, key) {
     if pct is not number
@@ -21,7 +28,7 @@ NewRule(on, bar, pct, act, key) {
 }
 SaveRules() {
     for i, r in Rules {
-        line := r.on "`t" r.bar "`t" r.pct "`t" r.act "`t" r.key
+        line := RuleLine(r)
         IniWrite %line%, %INI%, Rules, %i%
     }
     IniDelete %INI%, Rules, % Rules.Length() + 1

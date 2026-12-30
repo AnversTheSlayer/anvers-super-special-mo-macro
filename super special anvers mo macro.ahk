@@ -27,6 +27,9 @@ global Defs := {}, Opt := {}
 #Include %A_ScriptDir%\files\mo_custom_v1.ahk
 #Include %A_ScriptDir%\files\mo_rules_v1.ahk
 #Include %A_ScriptDir%\files\mo_profiles_v1.ahk
+#Include %A_ScriptDir%\files\mo_combat_v1.ahk
+#Include %A_ScriptDir%\files\mo_share_v1.ahk
+#Include %A_ScriptDir%\files\mo_check_v1.ahk
 #Include %A_ScriptDir%\files\mo_update_v1.ahk
 
 ; send = game key this action presses. Actions without it are the macro's own.
@@ -44,7 +47,9 @@ global Actions := [{id: "AutoM1", name: "Hold M1", key: "LButton", group: "Featu
     , {id: "Block", name: "Block", key: "", send: "f", group: "Game keys"}
     , {id: "Rhythm", name: "Rhythm / jog", key: "", send: "r", group: "Game keys"}
     , {id: "Mount", name: "Mount", key: "", send: "v", group: "Game keys"}
-    , {id: "Roll", name: "Jump / roll", key: "", send: "Space", group: "Game keys"}]
+    , {id: "Roll", name: "Jump / roll", key: "", send: "Space", group: "Game keys"}
+    , {id: "DoFm1", name: "FM1 (F + left click)", key: "", fm: 1, group: "Game keys"}
+    , {id: "DoFm2", name: "FM2 (F + right click)", key: "", fm: 2, group: "Game keys"}]
 Loop 10
     Actions.Push({id: "Slot" A_Index, name: "Slot " Mod(A_Index, 10), key: "", send: Mod(A_Index, 10) "", group: "Hotbar"})
 
@@ -64,6 +69,9 @@ for i, act in Actions
     act.normal := act.key, Acts[act.id] := act
 LoadKeys()
 Def("RunSmooth", "Features", 1, "bool"), Def("AutoUpdate", "Update", 1, "bool")
+Def("BlockFirst", "Features", 1, "bool"), Def("FinOn", "Features", 0, "bool"), Def("FinHits", "Features", 4, "int", 1, 30)
+Def("FinKind", "Features", 0, "int", 0, 1), Def("FinSlots", "Features", "1234567890", "text"), Def("FinBack", "Features", "", "text")     ; kind 0 = guard break, 1 = ready skill
+Def("CounterMs", "Timing", 50, "int", 0, 500)
 Def("M1ClickGapMs", "Timing", 730, "int", 0, 5000), Def("QHoldGapMs", "Timing", 50, "int", 20, 5000), Def("M1SpamGapMs", "Timing", 50, "int", 20, 5000)
 ; FM1 = F + M1 (parry), FM2 = F + M2 (counter). FM2 has one cooldown for hit and miss.
 Def("Fm1HitMs", "Timing", 4000, "int", 500, 60000), Def("Fm1MissMs", "Timing", 12000, "int", 500, 60000), Def("Fm2Ms", "Timing", 16000, "int", 500, 60000)
@@ -131,7 +139,7 @@ CloseOtherCopies() {
 ; ---------- keys ----------
 
 BindKeys() {
-    RealM1 := false
+    RealM1 := false, FindBlockKey()
     Hotkey IfWinActive, %GAME%
     for i, name in Bound
         Hotkey %name%, Off
@@ -152,6 +160,8 @@ BindKeys() {
                 Bind(act.key, Func("NextProfile"))
             else if (act.id = "AutoRun")
                 Bind("*" act.key, Func("RunKey")), Bind("*" act.key " up", Func("RunKeyUp"))
+            else if act.fm
+                Bind("*" act.key, Func("FmDown").Bind(act.fm)), Bind("*" act.key " up", Func("MacroUp").Bind(FmM[act.fm]))
             else
                 Bind("*" act.key, Func("AutoDown").Bind(act.id)), Bind("*" act.key " up", Func("AutoUp").Bind(act.id))
         } catch e
@@ -206,6 +216,7 @@ NewPress(id) {
     return Auto[id].last - was > 1100
 }
 RealDown() {
+    HoldM1.lifted := false
     if Opt.AutoM1Mode
         Auto.AutoM1.latch := !Auto.AutoM1.latch, RealM1 := Auto.AutoM1.latch
     else
@@ -340,6 +351,8 @@ ReleaseHeld() {
         MacroStop(r.m)
     for i, m in Macros
         MacroStop(m)
+    for i, m in Extra
+        MacroStop(m)
     HoldM1.Lift(), HoldQ.Lift()
     for id, a in Auto
         a.latch := false, a.tap := false
@@ -354,21 +367,24 @@ ReleaseHeld() {
 ; Keeps a key down. Every gap ms it is let go for a moment and pressed again, in case one press gives one hit.
 class HoldKey {
     down := false, last := -1000000000.0, moved := -1000000000.0
+    n := 0                ; presses since it was started
+    lifted := false       ; let go by the macro, so the game does not have the real button down any more
     __New(key) {
         this.key := key
     }
     Press() {
-        this.down := true, this.moved := NowMs(), Emit("{" this.key " down}")
+        this.down := true, this.n += 1, this.moved := NowMs(), Emit("{" this.key " down}")
     }
     Lift() {
         if this.down
-            this.down := false, this.moved := NowMs(), Emit("{" this.key " up}")
+            this.down := false, this.lifted := true, this.moved := NowMs(), Emit("{" this.key " up}")
     }
     ; fresh = just started. pressed = the game already got the first press from the real button.
     Tick(now, on, fresh, gap, active, pressed := false) {
         if fresh {
-            if pressed
-                this.down := true
+            this.n := 0
+            if (pressed && !this.lifted)
+                this.down := true, this.n := 1
             else
                 this.Lift(), this.Press()
             this.last := now
@@ -387,9 +403,19 @@ AutoTick() {
     active := !Paused && WinActive(GAME), now := NowMs()
     if Rec.on
         RecTick(active, now)
+    BlockTick(active)
     for i, r in Rules
         if r.m.running
             MacroStep(r.m)
+    busy := false       ; a finisher or FM move has the mouse
+    for i, m in Extra
+        if m.running {
+            if active
+                MacroStep(m)
+            else
+                MacroStop(m)
+            busy := busy || m.running
+        }
     for i, m in Macros {
         if (!Rec.on && active && m.on && m.key2 != "")
             MacroWatch(m, now)
@@ -406,7 +432,7 @@ AutoTick() {
             HoldM1.down := false, HoldM1.last := -1000000000.0
     }
     spam := Wants("M1Spam"), q := Wants("AutoQ"), m1 := Wants("AutoM1")
-    spam := spam && active, q := q && active, m1 := (m1 || RealM1) && active || spam
+    go := active && !Blocking, spam := spam && go, q := q && go, m1 := (m1 || RealM1) && go || spam
     Tip.spam := spam, m1Fresh := m1 && !Tip.m1, qFresh := q && !Tip.q
     if m1
         Tip.m1Gap := Opt[spam ? "M1SpamGapMs" : "M1ClickGapMs"]
@@ -414,7 +440,12 @@ AutoTick() {
         Tip.m1 := m1, Tip.m1At := now
     if (q != Tip.q)
         Tip.q := q, Tip.qAt := now
-    HoldM1.Tick(now, m1, m1Fresh, Tip.m1Gap, active, RealM1)
+    if (busy || (m1 && !m1Fresh && !spam && FinDue(now) && FinStart()))
+        HoldM1.last := HoldM1.moved := now, HoldM1.n := 0      ; M1 goes on one gap after the move
+    else
+        HoldM1.Tick(now, m1, m1Fresh, Tip.m1Gap, active, RealM1)
+    if spam
+        HoldM1.n := 0
     HoldQ.Tick(now, q, qFresh, Opt.QHoldGapMs, active)
 }
 Wants(id) {
@@ -456,22 +487,26 @@ ScreenTick() {
         Hp := St := -1
         ReleaseHeld(), ResetRules()
         if Settings.IsOpen()
-            ShowSample()
+            CheckTick(), ShowSample()
         else
             Hud.Hide()
         return
     }
     if !ClientPos(hwnd, cx, cy, cw, ch)
         return
-    if !Views.HasKey(hwnd)
-        Views[hwnd] := {w: 0, h: 0, cds: NewCooldowns(), tMoved: 0, fm1: new IconCooldown(Opt.Fm1HitMs, Opt.Fm1MissMs), fm2: new IconCooldown(Opt.Fm2Ms, Opt.Fm2Ms)}
-    view := Views[hwnd], now := NowMs()
-    if (view.w != cw || view.h != ch)
-        view.w := cw, view.h := ch, view.bars := "", view.slots := "", view.tryBars := 0, view.trySlots := 0, view.tryKeys := 0
-    ReadHud(view, cx, cy, now)
+    view := ViewOf(hwnd, cw, ch), now := NowMs()
+    ReadHud(view, cx, cy, now), HitTick()
     if !Paused
         RuleTick()
     Hud.Update({x: cx, y: cy, w: cw, h: ch}, view.slots, Hud.moving ? "" : view, now)
+}
+ViewOf(hwnd, cw, ch) {
+    if !Views.HasKey(hwnd)
+        Views[hwnd] := {seen: -1000000000.0, w: 0, h: 0, cds: NewCooldowns(), tMoved: 0, fm1: new IconCooldown(Opt.Fm1HitMs, Opt.Fm1MissMs), fm2: new IconCooldown(Opt.Fm2Ms, Opt.Fm2Ms)}
+    view := Views[hwnd]
+    if (view.w != cw || view.h != ch)
+        view.w := cw, view.h := ch, view.bars := "", view.slots := "", view.tryBars := 0, view.trySlots := 0, view.tryKeys := 0
+    return view
 }
 ; Position of the inside of a window. False when it is gone or too small.
 ClientPos(hwnd, ByRef x, ByRef y, ByRef w, ByRef h) {
@@ -503,6 +538,8 @@ ReadHud(view, cx, cy, now) {
         if (Max(r1, g1, b1, r2, g2, b2) < 40)
             hpNow := ReadBar(pic, b.hp, true, b.x, b.hp.y), stNow := ReadBar(pic, b.st, false, b.x, b.hp.y)
     }
+    if (hpNow = 0 && stNow = 0)      ; a black screen, not two empty bars
+        hpNow := stNow := -1
     Hp := hpNow, St := stNow
     if (Hp >= 0) {
         icons := view.icons.Read(cx, cy)
@@ -530,6 +567,8 @@ ReadHud(view, cx, cy, now) {
         if (!view.tMoved && (got := ReadSlots(pic, g, g.x, g.top)))
             Loop % g.n
                 view.cds[A_Index].See(now, got.red[A_Index], g.w)
+        if got
+            view.seen := now
         ; Takes about 35 ms with less than 10 boxes, so only when a macro needs it and nothing is running.
         if (got && now >= view.tryKeys && !Tip.spam && !Tip.q && !Rec.on && UsesSlots() && !MacroRunning())
             view.keys := SlotKeys.Read(pic, g, g.x, g.top), view.tryKeys := now + 2000

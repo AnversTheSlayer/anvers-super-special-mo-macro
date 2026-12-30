@@ -49,6 +49,10 @@ input::-ms-clear { display: none; }
 .line { position: relative; min-height: 32px; margin-bottom: 8px; } .adds { margin: 14px 0 0; } .adds .btn { min-width: 0; margin-right: 8px; }
 .no { display: inline-block; width: 24px; color: #8f97a1; } .act { display: inline-block; width: 92px; }
 .rule { padding: 12px 14px; border-top: 1px solid #282d34; } .rule:first-child { border-top: 0; } .mid { vertical-align: middle; } .rule .act { width: 64px; padding: 0; }
+.said { padding: 8px 12px; background: #2a2416; border: 1px solid #5b4a22; border-radius: 6px; color: #f3d58c; }
+.news { margin-top: 6px; color: #a9b0b9; } .news span { display: inline-block; min-width: 72px; color: #e9ebee; }
+.dot { width: 10px; height: 10px; margin-right: 14px; border-radius: 5px; background: #e5484d; } .dot.good { background: #45c463; }
+.slot { display: inline-block; width: 58px; margin: 0 6px 6px 0; padding: 6px 0; text-align: center; font-size: 12px; background: #0f1114; border: 1px solid #30353d; border-radius: 6px; color: #f0b03f; } .slot b { display: block; font-size: 15px; color: #e9ebee; } .slot.good { color: #7fd993; }
 .hint { margin-left: 10px; font-size: 12px; color: #8f97a1; }
 .end { position: absolute; right: 0; top: 0; } .adds .end .btn { margin-right: 0; } .small { min-width: 0; margin-left: 6px; font-size: 13px; color: #a9b0b9; }
 .bar { margin-bottom: 14px; } .bar .btn { margin-right: 10px; }
@@ -57,8 +61,8 @@ input::-ms-clear { display: none; }
 <div id="side"><h1>Super Special Anvers<small>MO Macro</small></h1><div id="nav"></div><div id="saved">Changes save at once</div></div>
 <div id="main"></div>
 <script>
-var D = null, page = "Features", opened = "", mac = 0, modes = ["Once", "While held", "Toggle"], acts = {tap: "Press", down: "Hold down", up: "Let go", wait: "Wait", ready: "Ready skill"}, sure = false, recSure = false, sureProf = 0, main = document.getElementById("main"), nav = document.getElementById("nav");
-var pages = ["Features", "Macros", "Rules", "Profiles", "Keys", "On screen", "Style"], fonts = ["Bahnschrift", "Segoe UI", "Arial", "Calibri", "Comic Sans MS", "Consolas", "Impact", "Tahoma", "Verdana"];
+var D = null, page = "Features", opened = "", mac = 0, modes = ["Once", "While held", "Toggle"], acts = {tap: "Press", down: "Hold down", up: "Let go", wait: "Wait", ready: "Ready skill"}, sure = false, recSure = false, sureProf = 0, sureUndo = false, main = document.getElementById("main"), nav = document.getElementById("nav");
+var pages = ["Features", "Macros", "Rules", "Profiles", "Keys", "On screen", "Style", "Screen check"], fonts = ["Bahnschrift", "Segoe UI", "Arial", "Calibri", "Comic Sans MS", "Consolas", "Impact", "Tahoma", "Verdana"];
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
 function o(id) { return D.opt[id]; }
 function call(what, id, val) { window.ahk(what, id === undefined ? "" : id, val === undefined ? "" : String(val)); }
@@ -70,6 +74,8 @@ function label(t, note) { return '<div class="name">' + esc(t) + (note ? '<small
 function setKey() { return D.keys.filter(function (k) { return k.id == "Settings"; })[0].key || "Settings in the tray"; }
 function f(label, inner) { return '<div class="f"><label>' + label + '</label>' + inner + '</div>'; }
 function txt(id) { return '<input class="txt" data-id="' + id + '" value="' + esc(o(id)) + '">'; }
+function pick(id, list) { return '<span class="seg">' + list.map(function (t, v) { return '<button class="' + (o(id) == v ? "on" : "") + '" data-do="set" data-id="' + id + '" data-val="' + v + '">' + t + '</button>'; }).join("") + '</span>'; }
+function said() { return D.share ? '<p class="said">' + esc(D.share) + '</p>' : ""; }
 function keyBtn(id, key) { var w = D.picking == id; return '<button class="key ' + (w ? "wait" : key ? "" : "none") + '" data-do="key" data-id="' + id + '">' + (w ? (/^m:\d+$/.test(id) ? "Press 1 or 2" : "Press a key") : esc(key || "Not set")) + '</button>'; }
 var draw = {
   "Features": function () {
@@ -81,13 +87,21 @@ var draw = {
         (x.gap ? num(x.gap, 10) + '<span class="unit">ms</span>' : '<span style="width:142px"></span>'), o(x.id + "On") != 1);
     });
     h += row(tog("RunSmooth") + label("Smooth run start", "Up arrow keeps you walking between the two W taps"), o("RunSmooth") != 1);
-    h += '</div><p style="margin-top:12px">Hold works while the key is down. Toggle starts with one press and stops with the next.</p><h3>Cooldown length until the macro has measured it</h3><div class="list">';
+    h += row(tog("BlockFirst") + label("Block comes first", "While you hold block, M1, Q and macros wait"), o("BlockFirst") != 1);
+    h += '</div><p style="margin-top:12px">Hold works while the key is down. Toggle starts with one press and stops with the next.</p><h3>Combo finisher</h3><div class="list">' +
+      row(tog("FinOn") + label("Finish the combo", "Counts the clicks of Hold M1, not the hits") + num("FinHits", 1) + '<span class="unit" style="width:34px">clicks</span>', o("FinOn") != 1) +
+      row(label("Then do") + pick("FinKind", ["Guard break", "Ready skill"])) +
+      (o("FinKind") == 1 ? row(label("Skill slots", "The first one that is ready is used") + txt("FinSlots")) : "") +
+      row(label("Go back to slot", "Leave empty if your fists stay selected") + '<input class="txt" style="width:52px;text-align:center" data-id="FinBack" value="' + esc(o("FinBack")) + '">') +
+      '</div><h3>FM1 and FM2 on one key</h3><div class="list">' + row(label("Wait between F and the click", "Set the two keys on the Keys page") + num("CounterMs", 10) + '<span class="unit">ms</span>') + '</div><h3>Cooldown length until the macro has measured it</h3><div class="list">';
     [["Fm1HitMs", "FM1 after a hit"], ["Fm1MissMs", "FM1 after a miss"], ["Fm2Ms", "FM2"]].forEach(function (x) { h += row(label(x[1]) + num(x[0], 100) + '<span class="unit">ms</span>'); });
-    if (D.update) h += '</div><h3>Updates</h3><div class="list">' + row(tog("AutoUpdate") + label("Update by itself", "Version " + D.version + " · " + D.update) + '<button class="btn" data-do="update">Check now</button>');
+    if (D.update) h += '</div><h3>Updates</h3><div class="list">' + row(tog("AutoUpdate") + label("Update by itself", "Version " + D.version + " · " + D.update) + '<button class="btn" data-do="update">Check now</button>') +
+      (D.news.length ? '<div class="more" style="padding-left:66px"><b>What is new</b>' + D.news.map(function (x) { return '<div class="news"><span>Version ' + x.v + '</span>' + esc(x.text) + '</div>'; }).join("") + '</div>' : "") +
+      (D.undo ? row(label("Go back to version " + D.undo, "Your settings stay as they are") + '<button class="btn" data-do="undo">' + (sureUndo ? "Click again to go back" : "Go back") + '</button>') : "");
     return h + '</div>';
   },
   "Macros": function () {
-    var h = '<h2>Macros</h2><p>Click the key button and press one key, or two keys together. One key stops doing its normal job in the game, two keys together keep theirs.</p>';
+    var h = '<h2>Macros</h2><p>Click the key button and press one key, or two keys together. One key stops doing its normal job in the game, two keys together keep theirs.</p>' + said();
     if (D.macros.length) h += '<div class="list">';
     D.macros.forEach(function (x, n) {
       var i = n + 1, e = mac == i;
@@ -95,7 +109,8 @@ var draw = {
         '<button class="btn" style="margin-left:10px;min-width:70px" data-do="mac" data-id="' + i + '">' + (e ? "Close" : "Edit") + '</button>', !x.on);
       if (!e) return;
       h += '<div class="more" style="padding-left:14px"><div class="line"><input class="txt" data-call="macroName" data-id="' + i + '" value="' + esc(x.name) + '"><span class="seg" style="margin-left:12px">' +
-        modes.map(function (t, v) { return '<button class="' + (v == x.mode ? "on" : "") + '" data-do="macroMode" data-id="' + i + '" data-val="' + v + '">' + t + '</button>'; }).join("") + '</span></div>';
+        modes.map(function (t, v) { return '<button class="' + (v == x.mode ? "on" : "") + '" data-do="macroMode" data-id="' + i + '" data-val="' + v + '">' + t + '</button>'; }).join("") + '</span></div><div class="line"><button class="tog mid ' + (x.hit ? "on" : "") + '" data-do="macroHit" data-id="' + i + '" data-val="' + (x.hit ? 0 : 5) + '"></button>Stop when I am hit' +
+        (x.hit ? '<span class="hint">after losing</span><span class="num"><button data-do="macroHit" data-id="' + i + '" data-val="' + Math.max(1, x.hit - 1) + '">&#8722;</button><input data-call="macroHit" data-id="' + i + '" value="' + x.hit + '"><button data-do="macroHit" data-id="' + i + '" data-val="' + (x.hit + 1) + '">+</button></span><span class="hint" style="margin-left:6px">% HP</span>' : '') + '</div>';
       x.steps.forEach(function (s, k) {
         var at = i + ":" + (k + 1);
         h += '<div class="line"><span class="no">' + (k + 1) + '</span><span class="act">' + acts[s["do"]] + '</span>' + (s["do"] == "wait" ?
@@ -104,10 +119,10 @@ var draw = {
           '<span class="end">' + (k ? '<button class="btn small" data-do="stepUp" data-id="' + at + '">Up</button>' : '') + '<button class="btn small" data-do="stepDel" data-id="' + at + '">Remove</button></span></div>';
       });
       h += '<div class="line adds">' + ["tap", "ready", "wait", "down", "up"].map(function (d) { return '<button class="btn" data-do="stepAdd" data-id="' + i + '" data-val="' + d + '">+ ' + acts[d] + '</button>'; }).join("") +
-'</div><div class="line adds"><button class="btn" data-do="macroRec" data-id="' + i + '">' + (recSure ? "Click again to replace the steps" : "Record in game") + '</button><span class="hint" style="margin-left:4px">Play the combo, then press ' + esc(setKey()) + ' to stop.</span>' +
-        '<span class="end"><button class="btn small" data-do="macroDel" data-id="' + i + '">' + (sure ? "Click again to delete" : "Delete macro") + '</button></span></div></div>';
+'</div><div class="line adds"><button class="btn" data-do="macroRec" data-id="' + i + '">' + (recSure ? "Click again to replace the steps" : "Record in game") + '</button><span class="hint" style="margin-left:4px">Play the combo, then press ' + esc(setKey()) + ' to stop.</span></div><div class="line adds">' +
+        '<button class="btn" data-do="codeMacro" data-id="' + i + '">Copy code</button><span class="hint" style="margin-left:4px">Send this macro to a friend.</span><span class="end"><button class="btn small" data-do="macroDel" data-id="' + i + '">' + (sure ? "Click again to delete" : "Delete macro") + '</button></span></div></div>';
     });
-    return h + (D.macros.length ? '</div>' : '') + '<div style="margin-top:14px"><button class="btn hot" data-do="macroAdd">New macro</button></div>';
+    return h + (D.macros.length ? '</div>' : '') + '<div style="margin-top:14px"><button class="btn hot" data-do="macroAdd">New macro</button><button class="btn" style="margin-left:10px" data-do="codeImport">Import code</button><span class="hint">Copy a friend\'s code first.</span></div>';
   },
   "Rules": function () {
     var h = '<h2>Rules</h2><p>The macro watches your HP and stamina and acts when one gets low.</p>';
@@ -123,14 +138,15 @@ var draw = {
     return h + (D.rules.length ? '</div>' : '') + '<div style="margin:14px 0"><button class="btn hot" data-do="ruleAdd">New rule</button></div><p>Walking needs Auto run. You run again once 15% more is back. A key is pressed once each time the bar drops below the number.</p>';
   },
   "Profiles": function () {
-    var h = '<h2>Profiles</h2><p>Each profile has its own features, macros, rules, keys and look. Set a key for <b>Next profile</b> on the Keys page to switch in game.</p><div class="list">';
+    var h = '<h2>Profiles</h2><p>Each profile has its own features, macros, rules, keys and look. Set a key for <b>Next profile</b> on the Keys page to switch in game.</p>' + said() + '<div class="list">';
     D.profiles.forEach(function (x, n) {
       var i = n + 1, on = x == D.profile;
       h += row((n ? '<div class="name"><input class="txt" style="width:220px" data-call="profName" data-id="' + i + '" value="' + esc(x) + '"></div>' : label(x)) +
-        (n ? '<button class="btn small" style="margin-right:8px" data-do="profDel" data-id="' + i + '">' + (sureProf == i ? "Click again to delete" : "Delete") + '</button>' : '') +
+        '<button class="btn small" style="margin-right:8px" data-do="codeProf" data-id="' + i + '">Copy code</button>' +
+        (n ? '<button class="btn small" style="margin-left:0;margin-right:8px" data-do="profDel" data-id="' + i + '">' + (sureProf == i ? "Click again to delete" : "Delete") + '</button>' : '') +
         '<button class="btn ' + (on ? "hot" : "") + '" data-do="profUse" data-id="' + i + '">' + (on ? "In use" : "Use") + '</button>');
     });
-    return h + '</div><div style="margin:14px 0"><button class="btn hot" data-do="profNew">New profile</button><span class="hint">Starts as a copy of the one in use.</span></div>';
+    return h + '</div><div style="margin:14px 0"><button class="btn hot" data-do="profNew">New profile</button><button class="btn" style="margin-left:10px" data-do="codeImport">Import code</button></div><p>A new profile starts as a copy of the one in use. To import, copy a friend\'s code first.</p>';
   },
   "Keys": function () {
     var h = '<h2>Keys</h2><p>Click a key, then press the new one. Esc clears it.</p>', group = "";
@@ -158,11 +174,29 @@ var draw = {
       row(label("Background colour") + sw("BackColor", "Background colour")) + row(tog("BackOff") + label("No background behind text")) + row(label("Background opacity") + num("Opacity", 5) + '<span class="unit">%</span>') + row(label("Rounded corners") + num("Corner", 1) + '<span class="unit">px</span>') +
       row(tog("Trail") + label("Show what was just lost", "A pale piece of the bar that shrinks away")) + row(label("Bars change colour below") + num("LowAt", 5) + '<span class="unit">%</span>') + '</div><h3>Numbers</h3><div class="list">' +
       row(label("Decimals of the skill cooldowns") + num("Decimals", 1) + '<span class="unit"></span>') + row(label("Keep \"off\" at the mouse for") + num("OffMs", 100) + '<span class="unit">ms</span>') + '</div><div style="margin-top:18px"><button class="btn" data-do="reset">' + (sure ? "Click again to reset" : "Reset look and positions") + '</button></div>';
-  }
+  },
+  "Screen check": function () { return '<h2>Screen check</h2><p>What the macro reads in the game right now. Keep the game open behind this window.</p><div id="check"></div>'; }
 };
+var seen = "";
+function showCheck(json) {
+  seen = json; var c = json && JSON.parse(json), el = document.getElementById("check"), h; if (!el) return;
+  function r(good, name, val, tip) { return row('<span class="dot ' + (good ? "good" : "") + '"></span>' + label(name, good ? "" : tip) + '<b>' + val + '</b>'); }
+  if (!c) h = r(0, "Game", "Looking", "");
+  else if (c.game < 2) h = r(0, "Game", c.game ? "Not visible" : "Not found", c.game ? "The game is minimized or its window is too small." : "Start Roblox and join Mighty Omega.");
+  else {
+    h = r(1, "Game", c.w + " x " + c.h) + r(c.hp >= 0, "HP", c.hp >= 0 ? c.hp + "%" : "Not found", "Join a server first. Nothing may cover the bars at the top left.") +
+      r(c.st >= 0, "Stamina", c.st >= 0 ? c.st + "%" : "Not found", "Same as HP: both bars have to be visible.") +
+      r(c.slots.length, "Skill slots", c.slots.length || "Not found", "Nothing may cover the hotbar at the bottom.");
+    if (c.slots.length) h += '<div class="more" style="padding-left:14px">' + c.slots.map(function (s) { return '<span class="slot' + (s.left ? "" : " good") + '"><b>' + s.key + '</b>' + (s.left > 0 ? (s.left / 1000).toFixed(1) + " s" : s.left ? "wait" : "ready") + '</span>'; }).join("") + '</div>';
+  }
+  h = '<div class="list">' + h + '</div>' + (c && c.game == 2 && (c.hp < 0 || c.st < 0 || !c.slots.length) ? '<p style="margin-top:12px">Still not found? Other windows must not cover the game, and the game has to be on this screen, not minimized.</p>' : '');
+  if (el.innerHTML != h) el.innerHTML = h;
+}
 function render() {
   var top = main.scrollTop; nav.innerHTML = pages.map(function (p) { return '<button class="' + (p == page ? "on" : "") + '" data-do="page" data-id="' + p + '">' + p + '</button>'; }).join("");
   main.innerHTML = draw[page](); main.scrollTop = top;
+  if (page == "Screen check") showCheck(seen);
+  if ((page == "Screen check" ? 1 : 0) != D.check) call("check", "", page == "Screen check" ? 1 : 0);
 }
 // Keeps what is being typed when new values arrive.
 function load(json) {
@@ -173,14 +207,15 @@ function commit(el) { if (el.dirty) { el.dirty = false; call(el.getAttribute("da
 document.onclick = function (e) {
   var el = e.target; while (el && el.getAttribute && !el.getAttribute("data-do")) el = el.parentNode;
   if (!el || !el.getAttribute) return;
-  var what = el.getAttribute("data-do"), id = el.getAttribute("data-id"), was = sure, wasRec = recSure; wasProf = sureProf; sure = recSure = false; sureProf = 0;
-  if (what == "page") { page = id; main.scrollTop = 0; render(); }
+  var what = el.getAttribute("data-do"), id = el.getAttribute("data-id"), was = sure, wasRec = recSure; wasProf = sureProf, wasUndo = sureUndo; sureUndo = false; sure = recSure = false; sureProf = 0;
+  if (what == "page") { page = id; seen = ""; main.scrollTop = 0; render(); D.check = page == "Screen check" ? 1 : 0; }
   else if (what == "open") { opened = opened == id ? "" : id; render(); }
   else if (what == "mac") { mac = mac == id ? 0 : Number(id); render(); }
   else if (what == "macroAdd") { mac = D.macros.length + 1; call(what); }
   else if (what == "macroRec" && !wasRec && D.macros[id - 1].steps.length) { recSure = true; render(); }
   else if (what == "macroDel" && !was) { sure = true; render(); }
   else if (what == "macroDel") { mac = 0; call(what, id); }
+  else if (what == "undo" && !wasUndo) { sureUndo = true; render(); }
   else if (what == "profDel" && wasProf != id) { sureProf = id; render(); }
   else if (/^(macro|step|rule|prof)[A-Z]/.test(what)) call(what, id, el.getAttribute("data-val"));
   else if (what == "flip") call("set", id, o(id) == 1 ? 0 : 1);
