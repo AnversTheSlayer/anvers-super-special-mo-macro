@@ -1,9 +1,13 @@
 ﻿#Requires AutoHotkey v1.1.33+
 ; Rules: when HP or stamina falls below a number, walk instead of run, or press a key once.
+; Warnings: a sign on the screen, and a voice if wanted, when you are hungry or start to sweat.
 
 global Rules := []
 global NoRun := false      ; a rule wants walking now
 LoadRules()
+; You sweat below 75% stamina: from there it comes back slower.
+Def("HungryAt", "Warn", 25, "int", 1, 95), Def("HungrySay", "Warn", 0, "bool"), Def("SweatAt", "Warn", 75, "int", 1, 95), Def("SweatSay", "Warn", 0, "bool")
+global Warn := {Hungry: {low: false, seen: 0, said: -1000000000.0, words: "You are hungry"}, Sweat: {low: false, seen: 0, said: -1000000000.0, words: "You are sweating"}}
 
 ; One ini line per rule: on, bar, percent, action, key, separated by tabs.
 LoadRules() {
@@ -54,6 +58,27 @@ RuleTick() {
         walk := walk || (r.low && r.act = "walk")
     }
     SetNoRun(walk)
+}
+WarnTick(now) {
+    for id, w in Warn {
+        val := id = "Hungry" ? Food : St
+        if (val < 0)
+            continue
+        w.seen := (w.low ? val * 100 >= Opt[id "At"] + 3 : val * 100 < Opt[id "At"]) ? w.seen + 1 : 0
+        if (w.seen < 2)
+            continue
+        w.low := !w.low, w.seen := 0
+        if (w.low && Opt[id "Say"] && now - w.said > 10000)
+            w.said := now, Say(w.words)
+    }
+}
+Say(words) {
+    static voice := ""
+    try {
+        if !voice
+            voice := ComObjCreate("SAPI.SpVoice")
+        voice.Speak(words, 1)      ; 1 = do not wait for the end
+    }
 }
 SetNoRun(on) {
     if (on = NoRun)

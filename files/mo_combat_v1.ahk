@@ -62,17 +62,23 @@ FinStart() {
 
 FmDown(n) {
     m := FmM[n], was := m.last, m.last := NowMs()
-    if (m.last - was < 1100 || FmM[1].running || FmM[2].running)       ; keyboard auto-repeat, or still busy
+    if (m.last - was < 1100 || FmM[1].running || FmM[2].running || SkillM.running)       ; keyboard auto-repeat, or still busy
         return
-    MacroStop(FinM), wait := Opt.CounterMs
-    if (HoldM1.down || IsDown("LButton"))      ; the game needs to see the left button up first
-        HoldM1.down := true, HoldM1.Lift(), wait := Max(wait, 20)
+    MacroStop(FinM), wait := Max(Opt.CounterMs, LiftM1())
     click := {do: "tap", arg: n = 1 ? "LButton" : "RButton"}
     if (IsDown(BlockKey) || Held.HasKey("f"))  ; already blocking: that stays as it is
         m.steps := [{do: "wait", arg: wait}, click]
     else
         m.steps := [{do: "down", arg: "f"}, {do: "wait", arg: wait}, click, {do: "up", arg: "f"}]
     MacroStart(m)
+}
+
+; Before a click of its own: the game needs to see the left button up first. Returns how long that takes.
+LiftM1() {
+    if !(HoldM1.down || IsDown("LButton"))
+        return 0
+    HoldM1.down := true, HoldM1.Lift()
+    return 20
 }
 
 ; ---------- stop when hit ----------

@@ -31,6 +31,9 @@ global Defs := {}, Opt := {}
 #Include %A_ScriptDir%\files\mo_share_v1.ahk
 #Include %A_ScriptDir%\files\mo_check_v1.ahk
 #Include %A_ScriptDir%\files\mo_update_v1.ahk
+#Include %A_ScriptDir%\files\mo_skills_v1.ahk
+#Include %A_ScriptDir%\files\mo_guard_v1.ahk
+#Include %A_ScriptDir%\files\mo_pictures_v1.ahk
 
 ; send = game key this action presses. Actions without it are the macro's own.
 global Actions := [{id: "AutoM1", name: "Hold M1", key: "LButton", group: "Features"}
@@ -84,9 +87,9 @@ global Bound := []          ; hotkey names that are switched on
 ; auto run: first press, last press, last release, planned second press, next planned step, running now, last run
 global Sprint := {tap: -1000000000.0, down: -1000000000.0, due: 0, up: -1000000000.0, second: 0, on: false, began: -1000000000.0, ended: -1000000000.0}
 global Views := {}          ; per Roblox window: bar and slot positions, 10 cooldowns
-global Hp := -1, St := -1
+global Hp := -1, St := -1, Food := -1
 ; what the text at the mouse shows
-global Tip := {m1: false, m1At: -1000000000.0, q: false, qAt: -1000000000.0, m1Gap: 0, spam: false, note: "", noteAt: -1000000000.0}
+global Tip := {m1: false, m1At: -1000000000.0, q: false, qAt: -1000000000.0, m1Gap: 0, spam: false, note: "", noteAt: -1000000000.0, rhythmAt: -1000000000.0}
 
 Menu Tray, NoStandard
 Menu Tray, Add, Settings, OpenSettings
@@ -98,6 +101,7 @@ OnExit("BeforeExit")
 BindKeys()
 SetTimer ScreenTick, 30
 SetTimer AutoTick, 10
+SetTimer AwayTick, 2000
 if !FileExist(BASE)
     OpenSettings()
 UpdateStart()
@@ -148,7 +152,9 @@ BindKeys() {
         if (act.key = "" || act.key = act.send || (Auto.HasKey(act.id) && !Opt[act.id "On"]) || (Paused && act.id != "Settings" && act.id != "Pause"))
             continue
         try {
-            if (act.send != "")
+            if IsSkillSlot(act.send)
+                Bind("*" act.key, Func("SkillDown").Bind(act.send)), Bind("*" act.key " up", Func("SkillUp").Bind(act.send))
+            else if (act.send != "")
                 Bind("*" act.key, Func("KeyDown").Bind(act.send)), Bind("*" act.key " up", Func("KeyUp").Bind(act.send))
             else if InStr(act.id, "Switch")
                 Bind(act.key, Func("SwitchOpt").Bind(act.id))
@@ -174,6 +180,8 @@ BindKeys() {
         catch e
             MsgBox 48, Super Special Anvers MO Macro, % "Cannot use the key '" m.key "' for " m.name ".`n" e.Message
     }
+    if (!Paused && !Rec.on)
+        BindSkills()
     if (UsesRealM1() && !Paused)     ; the real left button counts too, the game still gets it
         Bind("~*LButton", Func("RealDown"))
     Hotkey IfWinActive
@@ -196,6 +204,7 @@ UsesRealM1() {
 
 ; Every key the macro presses goes through here.
 Emit(keys) {
+    Afk.at := NowMs()
     SendEvent {Blind}%keys%
 }
 
@@ -248,7 +257,7 @@ Note(text) {
 }
 OptChanged(id) {
     sec := Defs[id].sec
-    if (sec = "Look")
+    if (sec = "Look" || sec = "Warn")
         Hud.stale := true
     else if (sec = "Features")
         ReleaseHeld(), BindKeys()
@@ -347,6 +356,7 @@ RunUp() {
 }
 
 ReleaseHeld() {
+    Skill.back := Skill.next := ""
     for i, r in Rules
         MacroStop(r.m)
     for i, m in Macros
@@ -416,6 +426,10 @@ AutoTick() {
                 MacroStop(m)
             busy := busy || m.running
         }
+    if (active && SkillTick(now))
+        busy := true
+    if (active && IsDown(Acts.Rhythm.key != "" ? Acts.Rhythm.key : "r"))
+        Tip.rhythmAt := now
     for i, m in Macros {
         if (!Rec.on && active && m.on && m.key2 != "")
             MacroWatch(m, now)
@@ -484,7 +498,7 @@ ScreenTick() {
     last := NowMs()
     hwnd := WinActive(GAME)
     if !hwnd {
-        Hp := St := -1
+        Hp := St := Food := -1
         ReleaseHeld(), ResetRules()
         if Settings.IsOpen()
             CheckTick(), ShowSample()
@@ -495,14 +509,14 @@ ScreenTick() {
     if !ClientPos(hwnd, cx, cy, cw, ch)
         return
     view := ViewOf(hwnd, cw, ch), now := NowMs()
-    ReadHud(view, cx, cy, now), HitTick()
+    ReadHud(view, cx, cy, now), HitTick(), WarnTick(now)
     if !Paused
         RuleTick()
     Hud.Update({x: cx, y: cy, w: cw, h: ch}, view.slots, Hud.moving ? "" : view, now)
 }
 ViewOf(hwnd, cw, ch) {
     if !Views.HasKey(hwnd)
-        Views[hwnd] := {seen: -1000000000.0, w: 0, h: 0, cds: NewCooldowns(), tMoved: 0, fm1: new IconCooldown(Opt.Fm1HitMs, Opt.Fm1MissMs), fm2: new IconCooldown(Opt.Fm2Ms, Opt.Fm2Ms)}
+        Views[hwnd] := {seen: -1000000000.0, w: 0, h: 0, cds: NewCooldowns(), tMoved: 0, tFood: 0, equipped: 0, fm1: new IconCooldown(Opt.Fm1HitMs, Opt.Fm1MissMs), fm2: new IconCooldown(Opt.Fm2Ms, Opt.Fm2Ms)}
     view := Views[hwnd]
     if (view.w != cw || view.h != ch)
         view.w := cw, view.h := ch, view.bars := "", view.slots := "", view.tryBars := 0, view.trySlots := 0, view.tryKeys := 0
@@ -533,13 +547,11 @@ ReadHud(view, cx, cy, now) {
     hpNow := stNow := -1        ; published in one go: AutoTick can interrupt this function
     if (b := view.bars) {
         pic := view.barPic.Grab(cx + b.x, cy + b.hp.y)
-        ; Both black frame ends must still be there, otherwise a menu covers the bars.
-        pic.At(b.hp.r + 2 - b.x, 0, r1, g1, b1), pic.At(b.st.r + 2 - b.x, b.st.y - b.hp.y, r2, g2, b2)
-        if (Max(r1, g1, b1, r2, g2, b2) < 40)
-            hpNow := ReadBar(pic, b.hp, true, b.x, b.hp.y), stNow := ReadBar(pic, b.st, false, b.x, b.hp.y)
+        ReadBars(pic, b, b.x, b.hp.y, hpNow, stNow)
+        if (b.food && hpNow >= 0 && now - view.tFood > 500)       ; hunger moves slowly
+            view.food := ReadBar(pic, b.food, true, b.x, b.hp.y), view.tFood := now
     }
-    if (hpNow = 0 && stNow = 0)      ; a black screen, not two empty bars
-        hpNow := stNow := -1
+    Food := b.food && hpNow >= 0 ? view.food : -1
     Hp := hpNow, St := stNow
     if (Hp >= 0) {
         icons := view.icons.Read(cx, cy)
@@ -549,8 +561,8 @@ ReadHud(view, cx, cy, now) {
         view.tryBars := now + 1000
         pic := new Shot(Min(view.w // 2, 1400), Round(view.h * 0.35))
         if (b := FindBars(pic.Grab(cx, cy))) {
-            b.x := Min(b.hp.l, b.st.l)
-            view.barPic := new Shot(Max(b.hp.r, b.st.r) - b.x + 4, b.st.y - b.hp.y + 1), view.icons := new IconRow(b.st), view.bars := b
+            b.x := Min(b.hp.l, b.st.l, b.food ? b.food.l : b.st.l)
+            view.barPic := new Shot(Max(b.hp.r, b.st.r) - b.x + 4, (b.food ? b.food.y : b.st.y) - b.hp.y + 1), view.icons := new IconRow(b.st), view.bars := b
         }
     }
     got := ""
@@ -568,7 +580,7 @@ ReadHud(view, cx, cy, now) {
             Loop % g.n
                 view.cds[A_Index].See(now, got.red[A_Index], g.w)
         if got
-            view.seen := now
+            view.seen := now, view.equipped := got.equipped
         ; Takes about 35 ms with less than 10 boxes, so only when a macro needs it and nothing is running.
         if (got && now >= view.tryKeys && !Tip.spam && !Tip.q && !Rec.on && UsesSlots() && !MacroRunning())
             view.keys := SlotKeys.Read(pic, g, g.x, g.top), view.tryKeys := now + 2000

@@ -175,7 +175,7 @@ ReadySlot(slots) {
     return ""
 }
 UsesSlots() {
-    if (Check.on || (Opt.FinOn && Opt.FinKind))
+    if (Check.on || (Opt.FinOn && Opt.FinKind) || Opt.SkillUse || Opt.SkillBack || Opt.SkillSkip)
         return true
     for i, m in Macros
         if m.on

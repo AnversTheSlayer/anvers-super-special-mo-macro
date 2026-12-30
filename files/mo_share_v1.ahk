@@ -24,10 +24,9 @@ ShareEdit(what, id) {
 ProfileText(name) {
     file := ProfileFile(name), text := "profile`t" name
     for id, d in Defs {
-        if (d.sec = "Update")
+        if (SharedSec(d.sec) || d.kind = "file")
             continue
-        IniRead saved, %file%, % d.sec, %id%, % d.val
-        val := Clean(id, saved)
+        val := Clean(id, ReadOpt(file, id))
         if !(val == d.val)
             text .= "`no`t" id "`t" val
     }
@@ -97,7 +96,7 @@ AddProfile(name, lines) {
         return "The profile could not be saved."
     for i, line in lines {
         part := StrSplit(line, "`t"), do := part[1], id := part[2], val := part[3]
-        if (do = "o" && Defs.HasKey(id) && Defs[id].sec != "Update") {
+        if (do = "o" && Defs.HasKey(id) && !SharedSec(Defs[id].sec) && Defs[id].kind != "file") {
             val := Clean(id, val)
             IniWrite %val%, %file%, % Defs[id].sec, %id%
         } else if (do = "k" && Acts.HasKey(id) && !SharedKey(id) && (val = "" || GetKeyVK(val)))

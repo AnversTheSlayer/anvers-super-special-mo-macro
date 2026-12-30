@@ -1,74 +1,263 @@
 ﻿<!DOCTYPE html>
 <html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta charset="utf-8">
 <style>
-* { box-sizing: border-box; -ms-user-select: none; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #121418; color: #e9ebee; font: 14px/1.4 "Segoe UI", sans-serif; cursor: default; }
-button, input, select { font: inherit; color: inherit; outline: 0; }
-#side { position: absolute; left: 0; top: 0; bottom: 0; width: 176px; padding: 22px 12px; background: #0c0e11; border-right: 1px solid #23272d; }
-#side h1 { margin: 0 10px 20px; font: 600 19px/1.15 Bahnschrift, "Segoe UI"; }
-#side h1 small { display: block; margin-top: 5px; font: 12px "Segoe UI"; color: #8f97a1; }
-#side button { display: block; width: 100%; height: 38px; margin-bottom: 4px; padding: 0 12px; text-align: left; background: transparent; border: 0; border-radius: 6px; color: #a9b0b9; cursor: pointer; }
-#side button:hover { background: #181b20; color: #e9ebee; }
-#side button.on { background: #f0b03f; color: #17130a; font-weight: 600; }
-#saved { position: absolute; left: 22px; bottom: 18px; font-size: 12px; color: #8f97a1; }
-#main { position: absolute; left: 176px; right: 0; top: 0; bottom: 0; padding: 20px 24px 24px; overflow-y: auto; scrollbar-base-color: #2b3037; scrollbar-face-color: #343a43; scrollbar-track-color: #121418; scrollbar-arrow-color: #8f97a1; }
-h2 { margin: 0 0 14px; font: 600 21px Bahnschrift, "Segoe UI"; }
-h3 { margin: 20px 0 8px; font-size: 13px; font-weight: 600; color: #a9b0b9; }
-p { margin: 0 0 12px; color: #a9b0b9; }
-.list { background: #1a1d22; border: 1px solid #282d34; border-radius: 8px; }
-.row { display: -ms-flexbox; display: flex; -ms-flex-align: center; align-items: center; min-height: 48px; padding: 7px 14px; border-top: 1px solid #282d34; }
-.row:first-child { border-top: 0; }
-.row:before { content: ""; height: 33px; }  /* IE centres nothing on min-height alone */
-.name { -ms-flex: 1 1 0px; flex: 1 1 0px; padding-right: 10px; }
-.name small { display: block; font-size: 12px; color: #8f97a1; }
-.off .name { color: #8f97a1; }
-.tog { position: relative; width: 38px; height: 22px; margin-right: 14px; padding: 0; border: 0; border-radius: 11px; background: #3a4049; cursor: pointer; -ms-flex-negative: 0; flex-shrink: 0; }
-.tog:after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 8px; background: #c6cbd2; }
-.tog.on { background: #f0b03f; } .tog.on:after { left: 19px; background: #17130a; }
-.seg { display: inline-block; padding: 2px; background: #0f1114; border: 1px solid #30353d; border-radius: 6px; }
-.seg button { height: 26px; padding: 0 11px; border: 0; border-radius: 4px; background: transparent; color: #a9b0b9; cursor: pointer; }
-.seg button.on { background: #373d46; color: #fff; }
-.num { display: inline-block; height: 32px; margin-left: 12px; background: #0f1114; border: 1px solid #30353d; border-radius: 6px; white-space: nowrap; overflow: hidden; vertical-align: middle; }
-.num button { width: 26px; height: 30px; padding: 0; border: 0; background: transparent; color: #a9b0b9; cursor: pointer; vertical-align: top; }
-.num button:hover, .btn:hover, .key:hover { background: #2a2f37; }
-.num input { width: 48px; height: 30px; padding: 0; border: 0; background: transparent; text-align: center; vertical-align: top; }
-input::-ms-clear { display: none; }
-.txt { height: 32px; width: 130px; padding: 0 9px; background: #0f1114; border: 1px solid #30353d; border-radius: 6px; }
-.txt:focus, .num.foc { border-color: #f0b03f; }
-.unit { width: 22px; margin-left: 6px; font-size: 12px; color: #8f97a1; }
-.key, .btn { min-width: 96px; height: 32px; padding: 0 12px; background: #22262c; border: 1px solid #363c45; border-radius: 6px; cursor: pointer; }
-.key.none { color: #8f97a1; } .key.wait { background: #f0b03f; border-color: #f0b03f; color: #17130a; }
-.btn.hot { background: #f0b03f; border-color: #f0b03f; color: #17130a; font-weight: 600; }
-.game { width: 92px; font-size: 12px; color: #8f97a1; }
-.sw { width: 44px; height: 28px; margin-left: 8px; border: 2px solid #3e444e; border-radius: 6px; cursor: pointer; }
-.sw:hover { border-color: #e9ebee; }
-.more { padding: 12px 14px 14px 66px; background: #15181c; border-top: 1px solid #282d34; }
-.f { display: inline-block; width: 50%; height: 40px; line-height: 32px; vertical-align: top; }
-.f label { display: inline-block; width: 84px; font-size: 13px; color: #a9b0b9; }
-.f .num { margin-left: 0; } .f .sw { margin-left: 0; vertical-align: middle; }
-.line { position: relative; min-height: 32px; margin-bottom: 8px; } .adds { margin: 14px 0 0; } .adds .btn { min-width: 0; margin-right: 8px; }
-.no { display: inline-block; width: 24px; color: #8f97a1; } .act { display: inline-block; width: 92px; }
-.rule { padding: 12px 14px; border-top: 1px solid #282d34; } .rule:first-child { border-top: 0; } .mid { vertical-align: middle; } .rule .act { width: 64px; padding: 0; }
-.said { padding: 8px 12px; background: #2a2416; border: 1px solid #5b4a22; border-radius: 6px; color: #f3d58c; }
-.news { margin-top: 6px; color: #a9b0b9; } .news span { display: inline-block; min-width: 72px; color: #e9ebee; }
-.dot { width: 10px; height: 10px; margin-right: 14px; border-radius: 5px; background: #e5484d; } .dot.good { background: #45c463; }
-.slot { display: inline-block; width: 58px; margin: 0 6px 6px 0; padding: 6px 0; text-align: center; font-size: 12px; background: #0f1114; border: 1px solid #30353d; border-radius: 6px; color: #f0b03f; } .slot b { display: block; font-size: 15px; color: #e9ebee; } .slot.good { color: #7fd993; }
-.hint { margin-left: 10px; font-size: 12px; color: #8f97a1; }
-.end { position: absolute; right: 0; top: 0; } .adds .end .btn { margin-right: 0; } .small { min-width: 0; margin-left: 6px; font-size: 13px; color: #a9b0b9; }
-.bar { margin-bottom: 14px; } .bar .btn { margin-right: 10px; }
-</style></head>
+* { box-sizing:border-box; -ms-user-select:none }
+html,body { margin:0; height:100%; overflow:hidden; background:#101217; color:#f6f4ee; font:14px/1.38 "Segoe UI",sans-serif; cursor:default }
+button,input { font:inherit; color:inherit; outline:0; margin:0 }
+button { padding:0; border:0; background:transparent; cursor:pointer; transition:background-color .13s,border-color .13s,color .13s,box-shadow .13s }
+button:active { transform:translateY(1px) }
+button:disabled { cursor:default; transform:none }
+.keys button:focus { outline:2px solid #fff9eb; outline-offset:-2px }
+input { -ms-user-select:text }
+input::-ms-clear { display:none }
+svg { vertical-align:middle; pointer-events:none }
+.icon { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; margin:-3px 9px 0 0 }
+#fx { position:absolute; left:0; top:0; pointer-events:none }
+#side { position:absolute; top:0; bottom:0; left:0; width:178px; background:#0b0d11; border-right:1px solid #2a2d33 }
+h1 { height:88px; margin:0 14px; padding:21px 0 0 51px; border-bottom:1px solid #292c31; text-transform:uppercase; position:relative }
+h1 svg { position:absolute; left:0; top:21px }
+h1 small { display:block; color:#c7c9cf; font:700 10px/13px Bahnschrift,"Segoe UI"; letter-spacing:1.2px }
+h1 span,h2 { display:inline-block; transform:skewX(-10deg); font:normal 29px/32px Impact,"Arial Black",sans-serif; letter-spacing:1px }
+#nav { padding:1px 10px }
+.division { font:700 11px/14px Bahnschrift,"Segoe UI"; color:#9097a5; letter-spacing:1.7px; margin:10px 0 4px 12px; text-transform:uppercase }
+#nav button { display:block; width:100%; height:29px; padding:0 10px 0 12px; margin:0; text-align:left; color:#bdc3cc; font-weight:500; border-radius:3px; position:relative }
+#nav button:hover { background:#20242b; color:white }
+#nav .on { font-weight:700 }
+#nav .on:after { content:""; position:absolute; width:4px; height:13px; top:8px; right:14px; background:currentColor; box-shadow:6px 0 currentColor; transform:skewX(-21deg); opacity:.4 }
+#saved { position:absolute; bottom:0; left:14px; right:14px; height:58px; padding:9px 0 0 42px; border-top:1px solid #292c31; line-height:18px }
+#saved .icon { position:absolute; top:14px; left:2px; padding:5px; background:#21242b; border-radius:3px }
+#saved b { display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; font-weight:600 }
+#saved small { display:block; font-size:11px; color:#abb1bc }
+#poster { position:absolute; top:0; left:178px; right:0; height:94px; overflow:hidden; border-bottom:1px solid #35383d; background:linear-gradient(108deg,#191c22 0%,#12151b 54%,#0d1015 100%) }
+#print { position:absolute; right:0; top:-1px }
+#headline { position:absolute; left:22px; top:19px }
+#headline small { display:block; font:700 11px/14px Bahnschrift,"Segoe UI"; letter-spacing:1.75px; color:#c2c6ce; text-transform:uppercase }
+#headline i { margin:0 9px; display:inline-block; width:3px; height:10px; transform:skewX(-25deg); box-shadow:5px 0 currentColor; background:currentColor }
+h2 { margin:5px 0 0; font-size:36px; line-height:40px; text-transform:uppercase; letter-spacing:1.3px; color:#fff9eb }
+#main { position:absolute; top:94px; bottom:0; left:178px; right:0; padding:17px 22px 0; overflow-y:auto; overflow-x:hidden; -ms-overflow-style:none }
+#rail { position:absolute; right:2px; top:99px; bottom:5px; width:12px; display:none; background:#181c22; cursor:pointer; border-radius:3px }
+#thumb { position:absolute; left:3px; width:6px; background:#515963; border-radius:2px }
+#rail:hover #thumb { background:#acb3bd }
+@keyframes arrive { from { transform:translateX(-6px); opacity:.55 } to { transform:translateX(0); opacity:1 } }
+@keyframes expand { from { transform:translateY(-5px); opacity:.7 } to { transform:translateY(0); opacity:1 } }
+#headline h2,.unfold .more { animation:expand .14s ease-out }
+.content { animation:arrive .14s ease-out }
+h3 { display:block; position:relative; margin:19px 0 8px; color:#e4e4e3; font:700 14px/18px Bahnschrift,"Segoe UI"; letter-spacing:1.05px; text-transform:uppercase }
+h3:first-child { margin-top:0 }
+h3:before { content:""; display:inline-block; width:4px; height:12px; transform:skewX(-19deg); margin:0 12px 0 2px; vertical-align:-1px; box-shadow:5px 0 currentColor; background:currentColor }
+p { color:#bec4cf; margin:0 0 13px; font-size:13px; line-height:19px }
+p:last-child { margin-bottom:0 }
+.note,.said { padding:10px 12px; border-left:3px solid #616872; background:#191d23; color:#c9cfd8 }
+.note .icon { float:left; margin:1px 10px 0 0 }
+.note span { display:block; overflow:hidden }
+.said { color:#f2f0ea; word-wrap:break-word }
+.list { background:#1b1f26; border:1px solid #31363e; border-radius:5px }
+.row { display:-ms-flexbox; display:flex; -ms-flex-align:center; align-items:center; padding:7px 13px; transition:background-color .13s }
+.row,.rule,.more { border-top:1px solid #30353c }
+.row:first-child,.rule:first-child { border-top:0 }
+.row .name + .preview { -ms-flex-negative:0; flex-shrink:0 }
+.row:before { content:""; height:32px }
+.row:hover,.rule:hover { background-color:rgba(170,185,211,.045) }
+.name { -ms-flex:1 1 0px; flex:1 1 0px; padding-right:10px; font-weight:600; min-width:0; word-wrap:break-word }
+.name small { display:block; color:#a6aebb; font-size:12px; line-height:17px; font-weight:400 }
+.off .name { color:#bec3cc }
+.bind { display:inline-block; color:#dedfdf; font-weight:600; margin-right:6px }
+.bind:after { content:""; display:inline-block; width:1px; height:10px; margin-left:7px; background:#59606a; vertical-align:-1px }
+.tog { position:relative; width:36px; height:20px; margin:0 15px 0 1px; border-radius:3px; transform:skewX(-12deg); background:#3a414c; -ms-flex-negative:0; flex-shrink:0 }
+.tog:after { content:""; position:absolute; left:3px; top:3px; width:13px; height:14px; border-radius:2px; background:#bec4ce; transition:left .14s }
+.tog.on:after { left:20px }
+.tog:hover { box-shadow:0 0 0 2px #888e98 }
+.tog:active { transform:skewX(-12deg) scale(.94) }
+.seg,.num,.txt,.key,.btn,.theme,.sw { display:inline-block; vertical-align:middle; background:#101319; border:1px solid #3a414d; border-radius:4px; white-space:nowrap; height:32px }
+.seg { padding:2px }
+.seg button { height:26px; padding:0 12px; color:#adb6c4; font-size:13px; border-radius:2px; font-weight:600; vertical-align:top }
+.seg button.on { color:#fff9f0; background:#39414d }
+.seg button:hover,.num button:hover,.key:hover,.btn:hover,.theme:hover { background-color:#383f4a; color:#fff; border-color:#6f7886 }
+.seg button.on:hover { background-color:#49525e }
+.num { margin-left:12px; overflow:hidden }
+.num button { width:28px; height:30px; vertical-align:top; color:#c0c7d0; font:16px "Segoe UI" }
+.num input { padding:5px 0 0; width:46px; height:30px; background:none; border:0; font:600 14px Bahnschrift,"Segoe UI"; text-align:center; vertical-align:top }
+.txt { padding:0 9px; width:130px }
+.txt:hover,.num:hover { border-color:#626c7b }
+.txt:focus,.num.foc { background:#080b10 }
+.txt:-ms-input-placeholder { color:#a4abba }
+.unit,.game,.hint { font-size:12px; color:#aeb5c0 }
+.unit { width:22px; margin-left:7px }
+.game { width:105px }
+.hint { margin-left:10px }
+.btn.current:hover { background:#1d342d }
+.btn.current { background:#141a1e; border-color:#426c58; color:#89eab3 }
+.key,.btn,.theme { height:32px; padding:0 13px; background:#282e38; min-width:90px; font-size:13px; font-weight:600; border-color:#424956 }
+.btn .icon { margin-right:7px }
+.btn.hot:hover,.key.wait:hover,#nav button.on:hover { box-shadow:inset 0 0 0 24px rgba(255,255,255,.16) }
+.key { background:#12161c; border-bottom-width:3px; min-width:100px; color:#f6f3eb; padding:0 8px }
+.key.none:hover { color:white; border-color:#8791a0 }
+.key.none { color:#acaeba; border:1px dashed #57606f }
+.btn.small { min-width:0; margin-left:6px; color:#d5d9e0; padding:0 10px }
+.btn.danger:hover { color:#ffe1d7; border-color:#de755f; background:#522d29 }
+.sw { width:42px; height:24px; margin-left:8px; border:2px solid #13161b; box-shadow:0 0 0 1px #50555f }
+.sw:hover { box-shadow:0 0 0 2px #d5d9df }
+.more { padding:14px 12px 8px 66px; background:#15191f }
+.f { display:inline-block; width:50%; height:40px; line-height:32px; vertical-align:top }
+.f label { display:inline-block; width:92px; color:#bec5ce; font-size:13px }
+.f .num,.f .sw { margin-left:0 }
+.f .tog { vertical-align:middle }
+.line { position:relative; min-height:32px; margin-bottom:8px; line-height:32px }
+.adds { margin:14px 0 0 }
+.adds .btn { min-width:0; margin-right:8px; padding:0 10px }
+.no { display:inline-block; width:24px; font:13px Bahnschrift,"Segoe UI"; color:#a9b0bc }
+.act { display:inline-block; width:92px }
+.rule { padding:13px }
+.mid { vertical-align:middle }
+.rule .act { width:64px; padding:0 }
+.end { position:absolute; right:0; top:0 }
+.adds .end .btn { margin-right:0 }
+.news { margin-top:8px; color:#b3bbc6; font-size:13px }
+.news span { display:inline-block; min-width:74px; color:#f6f4ee; font-weight:600 }
+.dot { width:9px; height:9px; margin-right:12px; border-radius:50%; background:#ff7467 }
+.dot.waiting { background:#ffd177 }
+.dot.good { background:#73e1ac }
+.slot { display:inline-block; width:48px; margin:0 4px 6px 0; padding:5px 0; text-align:center; font:12px Bahnschrift,"Segoe UI"; background:#0d1016; border-bottom:2px solid; border-radius:3px }
+.slot b { display:block; font-size:15px; color:#f5f5f0 }
+.slot.good { color:#73e1ac }
+.bar { margin-bottom:13px; font-size:13px; color:#b9c1cd }
+.bar .btn { margin-right:10px }
+.dig { width:31px; min-width:0; height:33px; margin-left:5px; padding:4px 0 0; font:600 14px Bahnschrift,"Segoe UI" }
+.dig:disabled { color:#a4abba; background:#181b21; border:1px dashed #4d5360 }
+.theme { position:relative; width:32%; margin:0 2% 8px 0; text-align:left; height:36px; padding-left:41px; background:#20252d }
+.theme:nth-child(3n) { margin-right:0 }
+.theme i { position:absolute; left:12px; top:8px; width:19px; height:18px; transform:skewX(-14deg); border-radius:2px }
+.theme .icon { position:absolute; right:8px; top:9px; margin:0; stroke-width:3 }
+.theme.on { background:#11141a }
+.guide { padding:15px 18px; border-radius:5px; background:#191d23; border:1px solid #31363e }
+.empty { border:1px dashed #484f5b; border-radius:4px; padding:22px; font-weight:600; text-align:center; color:#c6ccd5; background:#15191e }
+.empty .icon { margin-right:12px }
+.topline { font:600 11px/16px Bahnschrift,"Segoe UI"; color:#a6aebb; letter-spacing:1px; text-transform:uppercase; padding:0 0 6px 0 }
+.topline span { display:inline-block }
+.topline span:first-child { width:276px; padding-left:14px }
+.topline span + span { width:135px }
+.tag { display:inline-block; margin:0 0 0 6px; padding:2px 5px; color:#ced4dd; background:#11151b; border-radius:2px; font:12px/15px Bahnschrift,"Segoe UI"; vertical-align:middle }
+.thumb { display:inline-block; width:100px; padding:4px; text-align:center; background:#101318; border:1px solid #39404b; border-radius:3px }
+.thumb img { max-width:90px; max-height:48px; vertical-align:middle }
+.sequence { margin-right:16px; overflow:hidden; white-space:nowrap; max-width:138px }
+.sequence .tag:first-child { margin:0 }
+.crest { margin-right:13px; display:inline-block; padding:7px; background:#11141b; border-radius:3px }
+.crest .icon { margin:0 }
+.preview { width:129px; height:20px; display:inline-block; font:600 12px/24px Bahnschrift,"Segoe UI"; position:relative; padding:0 6px; margin-right:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:1px 1px 1px #05070a }
+.preview strong { position:absolute; right:6px; top:0; font-weight:600 }
+.preview em { display:block; width:100%; overflow:hidden; font-style:normal; text-overflow:ellipsis }
+.preview em.short { width:22px }
+.preview em.medium { width:59% }
+.preview i { display:inline-block; transform:skewX(-15deg); width:3px; height:11px; margin:0 6px 0 1px; vertical-align:-1px }
+.preview .meter { position:absolute; left:29px; right:39px; height:8px; top:6px; background:rgba(255,255,255,.18) }
+.preview .meter b { display:block; height:100% }
+.preview .meter:after { content:""; position:absolute; top:0; bottom:0; left:0; right:0; background:repeating-linear-gradient(106deg,transparent,transparent 8px,rgba(0,0,0,.48) 8px,rgba(0,0,0,.48) 9px) }
+.samples { text-align:center; padding:12px 0; margin-bottom:12px; background:#242931; border:1px solid #353b46; border-radius:4px }
+.samples .preview { width:155px; text-align:left; vertical-align:middle; margin:0 5px }
+.single { margin-right:66px }
+.warningExample { float:right; margin:-3px 0 0; width:auto; max-width:310px; text-transform:none; letter-spacing:0; padding-right:9px }
+.skills .row { padding-top:4px; padding-bottom:4px }
+.skills h3 { margin:12px 0 6px }
+.skills .note { margin-top:9px !important; padding:7px 12px }
+#main > div { padding-bottom:19px }
+#main.compact { padding-top:14px }
+#main.compact > div { padding-bottom:12px }
+.effects { display:-ms-flexbox; display:flex }
+.effects .row { border:0; padding:10px 14px }
+.effects .row + .row { border-left:1px solid #30353c }
+.effects .row:first-child { width:24% }
+.effects .row:first-child + .row { width:35% }
+.effects .row:last-child { width:41% }
+.effects .name { padding-right:0 }
+.effects .tog { margin-right:12px }
+.effects .name small { font-size:11px }
+.more .line .seg button { line-height:26px }
+.rule .seg button { line-height:26px }
+.rule .line .name { vertical-align:middle }
+@keyframes slideOn { from { left:3px } to { left:20px } }
+@keyframes slideOff { from { left:20px } to { left:3px } }
+.tog.changed:after { animation:slideOff .14s ease-out }
+.tog.changed.on:after { animation:slideOn .14s ease-out }
+</style><style id="theme"></style></head>
 <body oncontextmenu="return false">
-<div id="side"><h1>Super Special Anvers<small>MO Macro</small></h1><div id="nav"></div><div id="saved">Changes save at once</div></div>
+<div id="side">
+  <h1><svg viewBox="0 0 48 44" width="46" height="42" aria-hidden="true" focusable="false">
+    <path class="pigment" d="M1 40 27 3h11l8 37H35l-5-26-17 26z"/>
+    <path fill="#fff8ea" d="m17 40 11-16 2 9h-3l-5 7zM2 28 13 12h5L7 28z"/>
+  </svg><small>Super Special</small><span>Anvers</span></h1>
+  <div id="nav" role="navigation" aria-label="Settings"></div>
+  <div id="saved"></div>
+</div>
+<div id="poster">
+  <svg id="print" width="322" height="100" viewBox="0 0 322 100" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="grain" patternUnits="userSpaceOnUse" x="0" y="0" width="6" height="6">
+        <path d="M0 0h2v2H0zM3 3h2v2H3z" fill="#101319" opacity=".45"/>
+      </pattern>
+      <pattern id="screen" patternUnits="userSpaceOnUse" width="4" height="4">
+        <circle cx="2" cy="2" r="1.1" fill="#101319" />
+      </pattern>
+    </defs>
+    <!-- Screen-printed sun and dry brush marks behind the guard. -->
+    <g class="pigment">
+      <circle cx="183" cy="88" r="81"/>
+      <path d="m3 86 83-28-22 4 68-23 21 46L0 100l55-19-30 4 49-15zM56 50l88-31-10 11-49 14 13-7zM28 65l74-27-16 8zM209 39 309 5l-64 29 76-17-28 12 51-12v64L210 95zM267 20l32-15-7 6z"/>
+      <path d="m10 70 34-13-28 12zM71 22l43-11-44 15zM11 99l79-25-9 10zM97 28l9-4-8 6z"/>
+    </g>
+    <circle cx="183" cy="88" r="81" fill="url(#grain)" />
+    <path fill="#0d1015" d="M0 92 97 64 54 80l15-1-38 16 87-23-4 26-40 3H0zM61 60l72-23-38 15zM246 60l90-35-69 32 79-20-64 25 47-8v55h-93zM285 39l42-21-17 12zM125 18l28-7-16 6z"/>
+    <path fill="#efe9dc" d="m53 71 34-11-19 8zM272 51l50-18-28 13zM112 22l16-6-6 4z"/>
+    <!-- Neck, vest and rear shoulder -->
+    <path fill="#0a0c11" d="m166 51 55-27 12 17 15 4 24 6 24 18 15 23 14 11H100l35-29z"/>
+    <path fill="#e2dbcc" d="m218 31 11 12 14 4-15 7-19 18-6-13-17 19 2-20zM218 99l7-24 16-16 15-6 15 4 14 9 12 14-7-5 12 20 8 5z"/>
+    <path fill="#76736e" d="m225 100 13-24 20-15 9-2-9 7 12-5 14 9-13-3 7 6-19-2-8 7 14-4-14 9 25-6-25 15 23 2 4 6zM210 55l9-16 5 4-5 1 6 3-13 14z"/>
+    <path fill="url(#screen)" d="m212 100 39-38 15-3-22 21 28-3-23 16 29 7z"/>
+    <path fill="#080b10" d="m209 100 16-31 24-15 13 1-18 7-12 12 17-9-15 14-3 10 18-14-12 16 32-9-27 13 17-1 7 6zM279 68l13 11 10 21h-9l-12-15 11 8z"/>
+    <path class="pigment" d="m231 43 34 5 16 9-25-5-13 1zM286 63l10 7 24 30h-8zM210 89l12-23 17-11-14 14z"/>
+    <!-- Face turned toward the lead hand -->
+    <path fill="#090b10" d="m150 25 56-17 16 24-12 19-13 11-16 15-18 9-11-13 1-6-7-7 7-10-3-7z"/>
+    <path fill="#f4eede" d="m155 30 37-10 14 18-7 12-11 5-11 16-12 10-6-6 6-6-10 2 2-5-6-5 7-11-4-6z"/>
+    <path fill="#89847b" d="m155 30 35-10 8 15-15 11-9 13-11 4 4-6-3-5 5-6-10 4-4-5zM171 69l12-17 5-1-10 19-14 11z"/>
+    <path fill="url(#screen)" opacity=".65" d="m171 57 14-13 3 1-16 18 5-12z"/>
+    <path fill="#0a0c11" d="m154 44 10 4 17-12-9 13-9 4-5-7 2 9-7 5 8 1-5 2-7-2 7-11zM156 68l14-4-7 4zM160 71l6-2-4 3zM177 54l-4 8 8-10zM165 58l6-6-5 7zM186 52l9-17 5 7-3 9-6 3-6 8z"/>
+    <path fill="#fff" d="m159 50 15-6-5 7-8 3z"/>
+    <path fill="#090b10" d="m162 49 3-1v4h-3z"/>
+    <path fill="#ece6da" d="m196 42 9-7 4 3-4 10-8 4 6-7 1-5z"/>
+    <path class="pigment" d="m154 43 5 8-7 9 2-4-3 2 4-8zM177 56l-6 8 3-6zM202 49l5-9-1 7z"/>
+    <!-- Wind-swept hair, ink with broken highlights -->
+    <path fill="#080a0e" d="m137 52 8-16-16 7 14-15-19 4 18-12-11-1 23-9-12-6 21 1-2-10h42l15 13-1-9 9 13 14-3-13 11 12 4-13 4 6 12-12-6 2 12-11-7-5-7-11 11-3-9-11 16 3-16-15 11 4-8-21 10 5-9z"/>
+    <path fill="#55575b" d="m143 27 17-13-4 6 21-11-18 14 3-5zM177 33l12-17-2 8 13-10-12 16 1-5zM197 5l12 4 9 12-9-7 2 6zM158 39l8-10 14-5z"/>
+    <path fill="#f3edde" d="m142 23 16-9-6 5zM154 11l16-6-9 6zM172 16l10-7-5 6zM193 6l11 2 2 3zM165 33l6-5-1 3zM208 23l9 4-5-5z"/>
+    <path class="pigment" d="m129 32 18-12-6 8zM134 16l24-7-14 6zM165 1l15 2-12 2zM216 6l11 8-5 3zM218 23l15 2-12 3z"/>
+    <!-- Lead fist and taped wrist -->
+    <path fill="#090b10" d="m53 102 16-24 1-12 15-21 16-10 15 2 13 9 4 11 10 7 1 13-9 12-15 5-2 8z"/>
+    <path fill="#f3edde" d="m64 100 12-21-1-12 13-19 14-9 12 2 12 8 4 13 8 4 2 9-7 9-16 5-5 11z"/>
+    <path fill="#86837d" d="m72 99 10-19-1-11 12-19 11-8-5 14 7-2 5-10 5 3-2 10 9-6 5 13-14 2-3 7-17-1 10 7 15 2 16-8-6 9-15 5-6 13z"/>
+    <path fill="url(#screen)" d="m64 100 14-21 9 7-7-18 18-20-6 18 23 18-8 16z"/>
+    <path fill="#090b10" d="m76 65 15-14-8 13 8-4 10-17-5 13 6-2 8-12-5 13 4 2 8-10-3 11 10-5 2 9-11-2-18 5-14 12 4-8zM76 72l18 11 16 4-18-1-13-7zM73 87l14 6 20 5H88zM81 85l27 7-13-1zM113 66l17-5 8 7-9-3-13 3-4 8 12 2-14 1-5-6 4-8zM133 78l5-9-8 4-7-2 3 5zM92 72l13-7-8 8 8 4z"/>
+    <path class="pigment" d="m53 100 14-22 1-14 14-20 18-10-22 21-7 14 1 11-11 20zM67 96l17 4H71zM87 54l9-10-3 6z"/>
+    <!-- Near glove at chin -->
+    <path fill="#080a0e" d="m146 101 3-13 12-10 14-4 14-14 15-4 9 7 5 14-6 14-2 10z"/>
+    <path fill="#f1ebdc" d="m153 100 1-10 10-8 12-4 14-14 12-4 7 5 5 12-7 15v8z"/>
+    <path fill="#85817b" d="m163 100 7-13 15-11 11-12 10 3-5 3 9 5-6 14-1 11z"/>
+    <path fill="url(#screen)" d="m154 100 39-32 10 13-8 19z"/>
+    <path fill="#080a0e" d="m150 100 15-8-9 8zm8-10 18-6 17-15-6 10 14-9-8 12-12 5-6 10 15-11 18-6-4 4-12 5-9 11h-15l9-12zM190 100l15-13-5 11zM206 68l6 6-12 3z"/>
+    <path class="pigment" d="m154 88 16-10 8 1-17 6-7 8zM186 66l15-8 8 6-9-3z"/>
+  </svg>
+  <div id="headline"></div>
+</div>
 <div id="main"></div>
+<div id="rail"><div id="thumb"></div></div>
+<canvas id="fx" width="780" height="620"></canvas>
 <script>
 var D = null, page = "Features", opened = "", mac = 0, modes = ["Once", "While held", "Toggle"], acts = {tap: "Press", down: "Hold down", up: "Let go", wait: "Wait", ready: "Ready skill"}, sure = false, recSure = false, sureProf = 0, sureUndo = false, main = document.getElementById("main"), nav = document.getElementById("nav");
-var pages = ["Features", "Macros", "Rules", "Profiles", "Keys", "On screen", "Style", "Screen check"], fonts = ["Bahnschrift", "Segoe UI", "Arial", "Calibri", "Comic Sans MS", "Consolas", "Impact", "Tahoma", "Verdana"];
+var pages = ["Features", "Skills", "Macros", "Rules", "Warnings", "While away", "Profiles", "Keys", "On screen", "Pictures", "Style", "Menu look", "Screen check"], fonts = ["Bahnschrift", "Segoe UI", "Arial", "Calibri", "Comic Sans MS", "Consolas", "Impact", "Tahoma", "Verdana"];
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
 function o(id) { return D.opt[id]; }
 function call(what, id, val) { window.ahk(what, id === undefined ? "" : id, val === undefined ? "" : String(val)); }
 function tog(id) { return '<button class="tog ' + (o(id) == 1 ? "on" : "") + '" data-do="flip" data-id="' + id + '"></button>'; }
 function num(id, step) { return '<span class="num"><button data-do="step" data-id="' + id + '" data-by="-' + step + '">&#8722;</button><input data-id="' + id + '" value="' + esc(o(id)) + '"><button data-do="step" data-id="' + id + '" data-by="' + step + '">+</button></span>'; }
-function sw(id, tip) { return '<button class="sw" title="' + tip + '" style="background:#' + o(id) + '" data-do="color" data-id="' + id + '"></button>'; }
+function sw(id, tip) { return '<button class="sw" title="' + tip + '" aria-label="' + tip + '" style="background:#' + o(id) + '" data-do="color" data-id="' + id + '"></button>'; }
 function row(inner, off) { return '<div class="row' + (off ? " off" : "") + '">' + inner + '</div>'; }
 function label(t, note) { return '<div class="name">' + esc(t) + (note ? '<small>' + esc(note) + '</small>' : '') + '</div>'; }
 function setKey() { return D.keys.filter(function (k) { return k.id == "Settings"; })[0].key || "Settings in the tray"; }
@@ -77,35 +266,114 @@ function txt(id) { return '<input class="txt" data-id="' + id + '" value="' + es
 function pick(id, list) { return '<span class="seg">' + list.map(function (t, v) { return '<button class="' + (o(id) == v ? "on" : "") + '" data-do="set" data-id="' + id + '" data-val="' + v + '">' + t + '</button>'; }).join("") + '</span>'; }
 function said() { return D.share ? '<p class="said">' + esc(D.share) + '</p>' : ""; }
 function keyBtn(id, key) { var w = D.picking == id; return '<button class="key ' + (w ? "wait" : key ? "" : "none") + '" data-do="key" data-id="' + id + '">' + (w ? (/^m:\d+$/.test(id) ? "Press 1 or 2" : "Press a key") : esc(key || "Not set")) + '</button>'; }
+var sections = ["Combat", "Setup", "Display"];
+var marks = {
+  "Features":"M3 6h6m4 0h8M3 12h11m4 0h3M3 18h3m4 0h11M9 4h4v4H9zM14 10h4v4h-4zM6 16h4v4H6z",
+  "Skills":"M14 2 4 14h7l-1 8L20 9h-7z",
+  "Macros":"M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2zM10 8l6 4-6 4z",
+  "Rules":"M3 5h6v5H3zM15 14h6v5h-6zM6 10v5q0 2 2 2h7M12 7h8m-3-3 3 3-3 3",
+  "Warnings":"M4 17h16l-2-3v-4a6 6 0 0 0-12 0v4zM10 20q2 2 4 0M12 2v2",
+  "While away":"M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5zM12 7v5l3 2",
+  "Profiles":"M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0zM4 21a8 6 0 0 1 16 0z",
+  "Keys":"M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2zM6 9h.4M10 9h.4M14 9h.4M18 9h.4M6 12h.4M10 12h.4M14 12h.4M18 12h.4M8 15h8",
+  "On screen":"M4 4h16q1 0 1 1v11q0 1-1 1H4q-1 0-1-1V5q0-1 1-1zM8 21h8m-4-4v4M6 8h7M6 11h4",
+  "Pictures":"M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2zM3 17l5-5 4 4 4-6 5 6M9 8.5a1 1 0 1 1-2 0 1 1 0 1 1 2 0z",
+  "Style":"M14 3h5v17h-5zM3 8v12h5V8zM8 13h6M8 17h6M14 7h5",
+  "Menu look":"M12 3a9 9 0 1 0 0 18c3 0 3-2 2-4s0-3 2-3h2c6 0 4-11-6-11zM7 12v.4m2-5v.4m5-1v.4m3 2v.4",
+  "Screen check":"M3 8V4h5m8 0h5v4m0 8v4h-5M8 20H3v-4m0-4h5l2-4 4 8 2-4h5",
+  "yes":"m4 12 5 5 11-11", "add":"M12 5v14M5 12h14", "import":"M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
+  "move":"M2 12h20m-3-3 3 3-3 3M5 9l-3 3 3 3M12 2v20m-3-3 3 3 3-3M9 5l3-3 3 3",
+  "info":"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 16v-5m0-3v.2",
+  "badge":"M3 6l9-3 9 3v6l-9 9-9-9zM8 12l4-4 4 4"
+};
+function icon(id, size) {
+  size = size || 18;
+  return '<svg class="icon" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="' + marks[id] + '"/></svg>';
+}
+function section(i) { return sections[i < 4 ? 0 : i < 8 ? 1 : 2]; }
+function note(s) { return '<p class="note" style="margin-top:12px">' + icon("info",17) + '<span>' + s + '</span></p>'; }
+function empty(s) { return '<div class="empty">' + icon(page,24) + s + '</div>'; }
+function preview(id, extraClass) {
+  var meter = id == "Hp" || id == "St" || id == "Side", fm = /^Fm/.test(id), warn = id == "Sweat" || id == "Hungry";
+  var col = "#" + o(id + "Color"), second = "#" + o(id + "Color2"), ink = "#" + o("TextColor");
+  var bg = o("BackColor"), fill = meter || o("BackOff") != 1 ? "rgba(" + part(bg,0) + "," + part(bg,1) + "," + part(bg,2) + "," + o("Opacity") / 100 + ")" : "transparent";
+  var label = esc(o(id + "Label")), sample = id == "Hp" ? 82 : 60;
+  if (id == "Side") label = "ST";
+  var text = meter ? '<em class="short">' + label + '</em><span class="meter"><b style="width:' + sample + '%;background:' + (sample <= +o("LowAt") ? second : col) + '"></b></span><strong>' + (id == "Side" ? (o("SideNum") == 1 ? sample : "") : sample + "%") + '</strong>' :
+    fm ? '<em class="medium">' + label + '</em><strong style="color:' + (id == "Fm1" ? col : second) + '">' + (id == "Fm1" ? "ready" : "3.2") + '</strong>' :
+    id == "Cd" ? '<em class="medium">' + label + '</em><strong style="color:' + second + '">' + (1.47).toFixed(+o("Decimals")) + '</strong>' :
+    '<i style="background:' + col + '"></i>' + label + (warn ? (id == "Sweat" ? " 60%" : " 20%") : id == "Mouse" ? " 700 ms" : "");
+  return '<span aria-hidden="true" class="preview' + (extraClass ? " " + extraClass : "") + '" style="color:' + (meter || fm ? ink : col) + ';background:' + fill + ';border-radius:' + o("Corner") + 'px;font-family:&quot;' + esc(o("Font").replace(/["\\]/g,"")) + '&quot;,Segoe UI;font-weight:' + (o("Bold") == 1 ? 700 : 400) + '">' + text + '</span>';
+}
 var draw = {
   "Features": function () {
-    var h = '<h2>Features</h2><div class="list">';
+    var h = '<div class="topline"><span>Action</span><span>Mode</span>Interval</div><div class="list">';
     D.features.forEach(function (x) {
       var m = o(x.id + "Mode");
-      h += row(tog(x.id + "On") + label(x.name, (x.key ? x.key + " · " : "") + x.note) +
+      h += row(tog(x.id + "On") + '<div class="name">' + esc(x.name) + '<small>' + (x.key ? '<span class="bind">' + esc(x.key) + '</span>' : '') + esc(x.note) + '</small></div>' +
         '<span class="seg"><button class="' + (m == 0 ? "on" : "") + '" data-do="set" data-id="' + x.id + 'Mode" data-val="0">Hold</button><button class="' + (m == 1 ? "on" : "") + '" data-do="set" data-id="' + x.id + 'Mode" data-val="1">Toggle</button></span>' +
-        (x.gap ? num(x.gap, 10) + '<span class="unit">ms</span>' : '<span style="width:142px"></span>'), o(x.id + "On") != 1);
+        (x.gap ? num(x.gap, 10) + '<span class="unit">ms</span>' : '<span style="width:145px"></span>'), o(x.id + "On") != 1);
     });
     h += row(tog("RunSmooth") + label("Smooth run start", "Up arrow keeps you walking between the two W taps"), o("RunSmooth") != 1);
     h += row(tog("BlockFirst") + label("Block comes first", "While you hold block, M1, Q and macros wait"), o("BlockFirst") != 1);
-    h += '</div><p style="margin-top:12px">Hold works while the key is down. Toggle starts with one press and stops with the next.</p><h3>Combo finisher</h3><div class="list">' +
+    h += '</div>' + note("<b>Hold</b> runs while pressed. <b>Toggle</b> runs until you press again.") + '<h3>Combo finisher</h3><div class="list">' +
       row(tog("FinOn") + label("Finish the combo", "Counts the clicks of Hold M1, not the hits") + num("FinHits", 1) + '<span class="unit" style="width:34px">clicks</span>', o("FinOn") != 1) +
       row(label("Then do") + pick("FinKind", ["Guard break", "Ready skill"])) +
       (o("FinKind") == 1 ? row(label("Skill slots", "The first one that is ready is used") + txt("FinSlots")) : "") +
-      row(label("Go back to slot", "Leave empty if your fists stay selected") + '<input class="txt" style="width:52px;text-align:center" data-id="FinBack" value="' + esc(o("FinBack")) + '">') +
-      '</div><h3>FM1 and FM2 on one key</h3><div class="list">' + row(label("Wait between F and the click", "Set the two keys on the Keys page") + num("CounterMs", 10) + '<span class="unit">ms</span>') + '</div><h3>Cooldown length until the macro has measured it</h3><div class="list">';
+      row(label("Go back to slot", "Leave empty if your fists stay selected") + '<input class="txt" style="width:52px;text-align:center" placeholder="–" data-id="FinBack" value="' + esc(o("FinBack")) + '">') +
+      '</div><h3>FM1 and FM2 on one key</h3><div class="list">' + row(label("Wait between F and the click", "Set the two keys on the Keys page") + num("CounterMs", 10) + '<span class="unit">ms</span>') + '</div><h3>Cooldowns before the first measurement</h3><div class="list">';
     [["Fm1HitMs", "FM1 after a hit"], ["Fm1MissMs", "FM1 after a miss"], ["Fm2Ms", "FM2"]].forEach(function (x) { h += row(label(x[1]) + num(x[0], 100) + '<span class="unit">ms</span>'); });
     if (D.update) h += '</div><h3>Updates</h3><div class="list">' + row(tog("AutoUpdate") + label("Update by itself", "Version " + D.version + " · " + D.update) + '<button class="btn" data-do="update">Check now</button>') +
       (D.news.length ? '<div class="more" style="padding-left:66px"><b>What is new</b>' + D.news.map(function (x) { return '<div class="news"><span>Version ' + x.v + '</span>' + esc(x.text) + '</div>'; }).join("") + '</div>' : "") +
       (D.undo ? row(label("Go back to version " + D.undo, "Your settings stay as they are") + '<button class="btn" data-do="undo">' + (sureUndo ? "Click again to go back" : "Go back") + '</button>') : "");
     return h + '</div>';
   },
+  "Skills": function () {
+    var h = '<p>Use a skill and return to your fighting style with one key.</p><div class="list">' +
+      row(tog("SkillUse") + label("Auto use", "Picks the slot and clicks for you"), o("SkillUse") != 1) +
+      row(tog("SkillBack") + label("Back to your style", "Picks your style again after the skill"), o("SkillBack") != 1) +
+      row(tog("SkillSkip") + label("Skip skills on cooldown", "Ignore the key and stay in your style"), o("SkillSkip") != 1) + '</div><h3>Slots</h3><div class="list">' +
+      row(label("Your style is on key") + num("StyleSlot", 1) + '<span class="unit"></span>') +
+      row(label("Works for these keys", "Leave food and weights out") + "1234567890".split("").map(function (d) { return '<button class="btn dig ' + (o("SkillSlots").indexOf(d) >= 0 && d != o("StyleSlot") ? "hot" : "") + '" data-do="slot" data-id="' + d + '"' + (d == o("StyleSlot") ? " disabled" : "") + '>' + d + '</button>'; }).join("")) + '</div><h3>Timing</h3><div class="list">' +
+      row(label("Click after picking the slot") + num("UseMs", 10) + '<span class="unit">ms</span>') + row(label("Back to the style after the click", "Increase if the skill gets cancelled") + num("BackMs", 10) + '<span class="unit">ms</span>') + '</div>';
+    return h + note("Turn off auto use in the game to avoid an extra punch. Pause the macro before typing numbers in a shop or in chat.");
+  },
+  "Warnings": function () {
+    function one(id, name, note) { return '<h3>' + preview(id,"warningExample") + name + '</h3><div class="list">' + row(tog(id + "Show") + label("Show a sign on the screen", note), o(id + "Show") != 1) + row(label("Warn me below") + num(id + "At", 5) + '<span class="unit">%</span>') + row(tog(id + "Say") + label("Say it too", "With the Windows voice"), o(id + "Say") != 1) + '</div>'; }
+    return '' + one("Hungry", "Hunger", "When the yellow bar gets low") + one("Sweat", "Sweating", "When stamina is so low that it comes back slower") + note("Edit warning text and position in <b>On screen</b>.");
+  },
+  "While away": function () {
+    var on = o("GuardOn") == 1;
+    return '<p>While you train away from your PC, get Discord alerts with a picture of the game.</p>' + (D.guard ? '<p class="said">' + esc(D.guard) + '</p>' : "") + '<div class="list">' +
+      row(tog("GuardOn") + label("Macro guard", D.linked ? "Webhook link saved" : "Needs a Discord webhook link first"), !on) +
+      row(label("Discord webhook", "Copy the link in Discord. Keep it private.") + (D.linked ? '<button class="btn small" data-do="guardForget">Remove</button><button class="btn small" data-do="guardTest">Send a test</button>' : "") + '<button class="btn small ' + (D.linked ? "" : "hot") + '" data-do="guardPaste">Paste link</button>') +
+      row(label("You are away after", "A key press or mouse movement ends it") + num("GuardAway", 5) + '<span class="unit">s</span>') + '</div><h3>Tell me when</h3><div class="list">' +
+      row(tog("GuardHit") + label("Someone attacks me", "You lose HP")) + row(tog("GuardStall") + label("The training stops", "Stamina does not move for") + num("GuardStallMin", 1) + '<span class="unit">min</span>') +
+      row(tog("GuardGone") + label("I am not in the game any more", "Kicked, disconnected or closed")) + row(tog("GuardPing") + label("Ping me", "With @everyone, so your phone rings")) + '</div><h3>Anti-AFK</h3><div class="list">' +
+      row(tog("AfkOn") + label("Click in the game every 10 minutes", "Only when nothing else was pressed there"), o("AfkOn") != 1) + '</div>' + note("Other windows can cover the game. Keep it open and unminimized. Alerts show the entire game window, including chat.");
+  },
+  "Pictures": function () {
+    var h = '<p>Your own pictures over the game. Clicks go through them.</p><div class="bar"><button class="btn ' + (D.moving ? "hot" : "") + '" data-do="move">' + icon("move",16) + (D.moving ? "Done moving" : "Move with the mouse") + '</button></div>', free = 0, some = "";
+    D.parts.filter(function (x) { return x.pic; }).forEach(function (x) {
+      var i = x.id, n = i.slice(3), name = o(i + "File");
+      if (!name) { free++; return; }
+      some += '<div class="rule"><div class="line"><span class="mid" style="display:inline-block;width:52px">' + tog(i + "Show") + '</span><span class="thumb mid"><img alt="" src="pictures/' + name + '"></span><span class="end"><button class="btn small" data-do="picMid" data-id="' + n + '">To the middle</button><button class="btn small danger" data-do="picDel" data-id="' + n + '">Remove</button></span></div>' +
+        f("Width", num(i + "W", 10)) + f("How solid", num(i + "Alpha", 5)) + '</div>';
+    });
+    return h + (some ? '<div class="list">' + some + '</div>' : empty("No pictures added")) + '<div style="margin-top:14px">' + (free ? '<button class="btn hot" data-do="picAdd">' + icon("add",16) + 'Add a picture</button>' : '<span class="hint" style="margin:0">That is the most you can have. Remove one first.</span>') + '</div>';
+  },
+  "Menu look": function () {
+    return '<h3 style="margin-top:0">Theme</h3><div>' + themes.map(function (t) { return '<button class="theme ' + (o("Accent") == t[1] ? "on" : "") + '" data-do="set" data-id="Accent" data-val="' + t[1] + '"><i style="background:#' + t[1] + '"></i>' + t[0] + (o("Accent") == t[1] ? icon("yes",16) : "") + '</button>'; }).join("") + '</div><div class="list">' +
+      row(label("Custom colour") + '<span class="hint">#' + o("Accent") + '</span>' + sw("Accent", "Colour of the menu")) + '</div><h3>Background</h3><div class="list">' +
+      row(label("Your own picture", o("MenuFile") ? "Behind the whole menu" : "None yet") + (o("MenuFile") ? '<button class="btn small" data-do="picMenuDel">Remove</button>' : "") + '<button class="btn small" data-do="picMenu">Choose</button>') + row(label("Darken it", "More makes the text easier to read") + num("MenuTint", 5) + '<span class="unit">%</span>') + '</div><h3>Effects</h3><div class="list effects">' +
+      row(tog("Snow") + label("Snow")) + row(tog("Sparks") + label("Sparks on click")) + row(tog("Rainbow") + label("Rainbow", "Cycles the accent colour")) + '</div><p style="margin-top:12px">Effects run only while this menu is open.</p>';
+  },
   "Macros": function () {
-    var h = '<h2>Macros</h2><p>Click the key button and press one key, or two keys together. One key stops doing its normal job in the game, two keys together keep theirs.</p>' + said();
-    if (D.macros.length) h += '<div class="list">';
+    var h = '<p>Click the key button, then press one or two keys. A single key replaces its game action. A two-key shortcut keeps both actions.</p>' + said();
+    h += D.macros.length ? '<div class="list">' : empty("No macros yet");
     D.macros.forEach(function (x, n) {
       var i = n + 1, e = mac == i;
-      h += row('<button class="tog ' + (x.on ? "on" : "") + '" data-do="macroOn" data-id="' + i + '"></button>' + label(x.name || "No name", modes[x.mode] + " · " + (x.steps.length == 1 ? "1 step" : x.steps.length + " steps")) + keyBtn("m:" + i, x.key) +
+      h += row('<button class="tog ' + (x.on ? "on" : "") + '" data-do="macroOn" data-id="' + i + '"></button>' + label(x.name || "No name", modes[x.mode] + " · " + (x.steps.length == 1 ? "1 step" : x.steps.length + " steps")) + '<span class="sequence">' + x.steps.slice(0,3).map(function(step) { return '<span class="tag" title="' + acts[step["do"]] + '">' + esc(step.arg) + (step["do"] == "wait" ? " ms" : "") + '</span>'; }).join("") + '</span>' + keyBtn("m:" + i, x.key) +
         '<button class="btn" style="margin-left:10px;min-width:70px" data-do="mac" data-id="' + i + '">' + (e ? "Close" : "Edit") + '</button>', !x.on);
       if (!e) return;
       h += '<div class="more" style="padding-left:14px"><div class="line"><input class="txt" data-call="macroName" data-id="' + i + '" value="' + esc(x.name) + '"><span class="seg" style="margin-left:12px">' +
@@ -115,41 +383,41 @@ var draw = {
         var at = i + ":" + (k + 1);
         h += '<div class="line"><span class="no">' + (k + 1) + '</span><span class="act">' + acts[s["do"]] + '</span>' + (s["do"] == "wait" ?
           '<span class="num" style="margin-left:0"><button data-do="stepWait" data-id="' + at + '" data-val="' + (s.arg - 10) + '">&#8722;</button><input data-call="stepWait" data-id="' + at + '" value="' + s.arg + '"><button data-do="stepWait" data-id="' + at + '" data-val="' + (Number(s.arg) + 10) + '">+</button></span><span class="unit">ms</span>' : s["do"] == "ready" ?
-          '<input class="txt" style="width:96px" data-call="stepReady" data-id="' + at + '" value="' + esc(s.arg) + '"><span class="hint">slots, first ready one is used</span>' : keyBtn("m:" + at, s.arg)) +
-          '<span class="end">' + (k ? '<button class="btn small" data-do="stepUp" data-id="' + at + '">Up</button>' : '') + '<button class="btn small" data-do="stepDel" data-id="' + at + '">Remove</button></span></div>';
+          '<input class="txt" style="width:96px" data-call="stepReady" data-id="' + at + '" value="' + esc(s.arg) + '"><span class="hint">slots, first ready</span>' : keyBtn("m:" + at, s.arg)) +
+          '<span class="end">' + (k ? '<button class="btn small" data-do="stepUp" data-id="' + at + '">Up</button>' : '') + '<button class="btn small danger" data-do="stepDel" data-id="' + at + '">Remove</button></span></div>';
       });
       h += '<div class="line adds">' + ["tap", "ready", "wait", "down", "up"].map(function (d) { return '<button class="btn" data-do="stepAdd" data-id="' + i + '" data-val="' + d + '">+ ' + acts[d] + '</button>'; }).join("") +
 '</div><div class="line adds"><button class="btn" data-do="macroRec" data-id="' + i + '">' + (recSure ? "Click again to replace the steps" : "Record in game") + '</button><span class="hint" style="margin-left:4px">Play the combo, then press ' + esc(setKey()) + ' to stop.</span></div><div class="line adds">' +
-        '<button class="btn" data-do="codeMacro" data-id="' + i + '">Copy code</button><span class="hint" style="margin-left:4px">Send this macro to a friend.</span><span class="end"><button class="btn small" data-do="macroDel" data-id="' + i + '">' + (sure ? "Click again to delete" : "Delete macro") + '</button></span></div></div>';
+        '<button class="btn" data-do="codeMacro" data-id="' + i + '">Copy code</button><span class="hint" style="margin-left:4px">Share this macro.</span><span class="end"><button class="btn small danger" data-do="macroDel" data-id="' + i + '">' + (sure ? "Click again to delete" : "Delete macro") + '</button></span></div></div>';
     });
-    return h + (D.macros.length ? '</div>' : '') + '<div style="margin-top:14px"><button class="btn hot" data-do="macroAdd">New macro</button><button class="btn" style="margin-left:10px" data-do="codeImport">Import code</button><span class="hint">Copy a friend\'s code first.</span></div>';
+    return h + (D.macros.length ? '</div>' : '') + '<div style="margin-top:14px"><button class="btn hot" data-do="macroAdd">' + icon("add",16) + 'New macro</button><button class="btn" style="margin-left:10px" data-do="codeImport">' + icon("import",16) + 'Import code</button><span class="hint">Copy a friend\'s code first.</span></div>';
   },
   "Rules": function () {
-    var h = '<h2>Rules</h2><p>The macro watches your HP and stamina and acts when one gets low.</p>';
+    var h = '<p>Choose what happens when your HP or stamina runs low.</p>';
     function seg(what, i, now, list) { return '<span class="seg">' + list.map(function (x) { return '<button class="' + (x[0] == now ? "on" : "") + '" data-do="' + what + '" data-id="' + i + '" data-val="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</span>'; }
-    if (D.rules.length) h += '<div class="list">';
+    h += D.rules.length ? '<div class="list">' : empty("No rules yet");
     D.rules.forEach(function (x, n) {
       var i = n + 1;
       h += '<div class="rule' + (x.on ? "" : " off") + '"><div class="line"><button class="tog mid ' + (x.on ? "on" : "") + '" data-do="ruleOn" data-id="' + i + '"></button><span class="act name">When</span>' + seg("ruleBar", i, x.bar, [["st", "Stamina"], ["hp", "HP"]]) +
         '<span class="hint">below</span><span class="num"><button data-do="rulePct" data-id="' + i + '" data-val="' + (x.pct - 5) + '">&#8722;</button><input data-call="rulePct" data-id="' + i + '" value="' + x.pct + '"><button data-do="rulePct" data-id="' + i + '" data-val="' + (x.pct + 5) + '">+</button></span><span class="unit">%</span>' +
-        '<span class="end"><button class="btn small" data-do="ruleDel" data-id="' + i + '">Remove</button></span></div>' +
-        '<div class="line" style="margin:0"><span class="act name" style="margin-left:52px">do this</span>' + seg("ruleAct", i, x.act, [["walk", "Walk, don\'t run"], ["key", "Press a key"]]) + (x.act == "key" ? '<span style="margin-left:12px">' + keyBtn("r:" + i, x.key) + '</span>' : '') + '</div></div>';
+        '<span class="end"><button class="btn small danger" data-do="ruleDel" data-id="' + i + '">Remove</button></span></div>' +
+        '<div class="line" style="margin:0"><span class="act name" style="margin-left:52px">Then</span>' + seg("ruleAct", i, x.act, [["walk", "Walk, don\'t run"], ["key", "Press a key"]]) + (x.act == "key" ? '<span style="margin-left:12px">' + keyBtn("r:" + i, x.key) + '</span>' : '') + '</div></div>';
     });
-    return h + (D.rules.length ? '</div>' : '') + '<div style="margin:14px 0"><button class="btn hot" data-do="ruleAdd">New rule</button></div><p>Walking needs Auto run. You run again once 15% more is back. A key is pressed once each time the bar drops below the number.</p>';
+    return h + (D.rules.length ? '</div>' : '') + '<div style="margin:14px 0"><button class="btn hot" data-do="ruleAdd">' + icon("add",16) + 'New rule</button></div>' + note("Walking requires Auto run. Running resumes 15 points above the limit, capped at 98%. A key fires once each time the bar drops below the limit.");
   },
   "Profiles": function () {
-    var h = '<h2>Profiles</h2><p>Each profile has its own features, macros, rules, keys and look. Set a key for <b>Next profile</b> on the Keys page to switch in game.</p>' + said() + '<div class="list">';
+    var h = '<p>Profiles store features, macros, rules, keys and appearance. Bind <b>Next profile</b> in Keys to switch during play.</p>' + said() + '<div class="list">';
     D.profiles.forEach(function (x, n) {
       var i = n + 1, on = x == D.profile;
-      h += row((n ? '<div class="name"><input class="txt" style="width:220px" data-call="profName" data-id="' + i + '" value="' + esc(x) + '"></div>' : label(x)) +
+      h += row('<span class="crest">' + icon("badge",20) + '</span>' + (n ? '<div class="name"><input class="txt" style="width:96%" data-call="profName" data-id="' + i + '" value="' + esc(x) + '"></div>' : label(x)) +
         '<button class="btn small" style="margin-right:8px" data-do="codeProf" data-id="' + i + '">Copy code</button>' +
         (n ? '<button class="btn small" style="margin-left:0;margin-right:8px" data-do="profDel" data-id="' + i + '">' + (sureProf == i ? "Click again to delete" : "Delete") + '</button>' : '') +
-        '<button class="btn ' + (on ? "hot" : "") + '" data-do="profUse" data-id="' + i + '">' + (on ? "In use" : "Use") + '</button>');
+        '<button class="btn ' + (on ? "current" : "") + '" data-do="profUse" data-id="' + i + '">' + (on ? icon("yes",15) + "In use" : "Use") + '</button>');
     });
-    return h + '</div><div style="margin:14px 0"><button class="btn hot" data-do="profNew">New profile</button><button class="btn" style="margin-left:10px" data-do="codeImport">Import code</button></div><p>A new profile starts as a copy of the one in use. To import, copy a friend\'s code first.</p>';
+    return h + '</div><div style="margin:14px 0"><button class="btn hot" data-do="profNew">' + icon("add",16) + 'New profile</button><button class="btn" style="margin-left:10px" data-do="codeImport">' + icon("import",16) + 'Import code</button></div><p>New profiles copy your current settings. To import a profile, copy its code first.</p>';
   },
   "Keys": function () {
-    var h = '<h2>Keys</h2><p>Click a key, then press the new one. Esc clears it.</p>', group = "";
+    var h = '<p>Click a key, then press the new one. Esc clears it.</p>', group = "";
     D.keys.forEach(function (x) {
       if (x.group != group) { h += (group ? '</div>' : '') + '<h3>' + x.group + '</h3><div class="list">'; group = x.group; }
       h += row(label(x.name) + (x.game ? '<span class="game">Game: ' + esc(x.game) + '</span>' : '') + keyBtn(x.id, x.key));
@@ -157,57 +425,176 @@ var draw = {
     return h + '</div>';
   },
   "On screen": function () {
-    var h = '<h2>On screen</h2><div class="bar"><button class="btn ' + (D.moving ? "hot" : "") + '" data-do="move">' + (D.moving ? "Done moving" : "Move with the mouse") + '</button><span style="color:#a9b0b9">' + (D.moving ? "Drag any part on the screen." : "Or click Edit for exact numbers.") + '</span></div><div class="list">';
+    var h = '<div class="bar"><button class="btn ' + (D.moving ? "hot" : "") + '" data-do="move">' + icon("move",16) + (D.moving ? "Done moving" : "Move with the mouse") + '</button><span style="color:#a9b0b9">' + (D.moving ? "Drag any part on the screen." : "Or click Edit for exact numbers.") + '</span></div><div class="list">';
     D.parts.forEach(function (x) {
-      var i = x.id, e = opened == i;
-      h += row(tog(i + "Show") + label(x.name) + sw(i + "Color", "Colour") + (x.two ? sw(i + "Color2", "Second colour") : "") + '<button class="btn" style="margin-left:14px;min-width:70px" data-do="open" data-id="' + i + '">' + (e ? "Close" : "Edit") + '</button>', o(i + "Show") != 1);
-      if (e) h += '<div class="more">' + f("Text", txt(i + "Label")) + f("Text size", num(i + "Size", 1)) + f("Right", num(i + "X", 1)) + f("Down", num(i + "Y", 1)) +
-        (x.box ? f("Width", num(i + "W", 5)) + f("Height", num(i + "H", 1)) : "") + f("Colour", sw(i + "Color", "Colour")) + (x.two ? f(i == "Hp" || i == "St" ? "When low" : "On cooldown", sw(i + "Color2", "Second colour")) : "") + '</div>';
+      if (x.pic) return;
+      var i = x.id, e = opened == i, side = i == "Side";
+      h += row(tog(i + "Show") + label(x.name) + preview(i, x.two ? "" : "single") + sw(i + "Color", "Colour") + (x.two ? sw(i + "Color2", "Second colour") : "") + '<button class="btn" style="margin-left:14px;min-width:70px" data-do="open" data-id="' + i + '">' + (e ? "Close" : "Edit") + '</button>', o(i + "Show") != 1);
+      if (e) h += '<div class="more">' + (side ? f("Hide if full", tog("SideFull")) + f("Only after R", tog("SideRhythm")) + f("Number", tog("SideNum")) : f("Text", txt(i + "Label"))) + f("Text size", num(i + "Size", 1)) + f("Right", num(i + "X", 1)) + f("Down", num(i + "Y", 1)) +
+        (x.box ? f("Width", num(i + "W", 5)) + f("Height", num(i + "H", 1)) : "") + f("Colour", sw(i + "Color", "Colour")) + (x.two ? f(i == "Hp" || i == "St" || side ? "When low" : "On cooldown", sw(i + "Color2", "Second colour")) : "") + '</div>';
     });
     return h + '</div>';
   },
   "Style": function () {
-    var list = fonts.indexOf(o("Font")) < 0 ? [o("Font")].concat(fonts) : fonts;
-    return '<h2>Style</h2><div class="list">' + row(tog("HudOn") + label("Show the display in game")) +
-      row(label("Font") + '<span class="seg" style="border:0;background:none">' + '<button data-do="font" data-val="-1">&#9664;</button></span><span style="width:130px;text-align:center;font-family:\'' + esc(o("Font")) + '\'">' + esc(o("Font")) + '</span><span class="seg" style="border:0;background:none"><button data-do="font" data-val="1">&#9654;</button></span>') +
+    return '<div class="samples">' + preview("Hp") + preview("St") + preview("Fm1") + '</div><div class="list">' + row(tog("HudOn") + label("Show the display in game")) +
+      row(label("Font") + '<span class="seg" style="border:0;background:none">' + '<button aria-label="Previous font" data-do="font" data-val="-1">&#9664;</button></span><span style="width:130px;text-align:center;font-family:\'' + esc(o("Font")) + '\'">' + esc(o("Font")) + '</span><span class="seg" style="border:0;background:none"><button aria-label="Next font" data-do="font" data-val="1">&#9654;</button></span>') +
       row(tog("Bold") + label("Bold text")) + row(label("Text colour") + sw("TextColor", "Text colour")) + '</div><h3>Boxes and bars</h3><div class="list">' +
       row(label("Background colour") + sw("BackColor", "Background colour")) + row(tog("BackOff") + label("No background behind text")) + row(label("Background opacity") + num("Opacity", 5) + '<span class="unit">%</span>') + row(label("Rounded corners") + num("Corner", 1) + '<span class="unit">px</span>') +
       row(tog("Trail") + label("Show what was just lost", "A pale piece of the bar that shrinks away")) + row(label("Bars change colour below") + num("LowAt", 5) + '<span class="unit">%</span>') + '</div><h3>Numbers</h3><div class="list">' +
-      row(label("Decimals of the skill cooldowns") + num("Decimals", 1) + '<span class="unit"></span>') + row(label("Keep \"off\" at the mouse for") + num("OffMs", 100) + '<span class="unit">ms</span>') + '</div><div style="margin-top:18px"><button class="btn" data-do="reset">' + (sure ? "Click again to reset" : "Reset look and positions") + '</button></div>';
+      row(tog("Flash") + label("Light up when a skill gets ready")) + row(label("Decimals of the skill cooldowns") + num("Decimals", 1) + '<span class="unit"></span>') + row(label("Keep \"off\" at the mouse for") + num("OffMs", 100) + '<span class="unit">ms</span>') + '</div><div style="margin-top:18px"><button class="btn" data-do="reset">' + (sure ? "Click again to reset" : "Reset look and positions") + '</button></div>';
   },
-  "Screen check": function () { return '<h2>Screen check</h2><p>What the macro reads in the game right now. Keep the game open behind this window.</p><div id="check"></div>'; }
+  "Screen check": function () { return '<p>Keep the game open behind this window to check the readings.</p><div id="check"></div>'; }
 };
+// Keep saved accents exact on controls. Lift very dark inks for details on charcoal.
+var themes = [["Ember","FF7145"],["Ice","5AB8FF"],["Gold","F0B03F"],["Blood","E5484D"],["Venom","45C463"],["Void","9A6BFF"],["Rose","F0699A"],["Ocean","2FBFC4"],["Ash","B8C0CC"]];
+function part(hex, i) { return parseInt(hex.substr(i * 2, 2), 16); }
+function ink(hex) {
+  var y = 0;
+  for (var i = 0; i < 3; i++) {
+    var a = part(hex,i) / 255;
+    y += [0.2126,0.7152,0.0722][i] * (a <= .04045 ? a / 12.92 : Math.pow((a + .055) / 1.055, 2.4));
+  }
+  return y > .19 ? "#0b0e12" : "#fff";
+}
+function theme(hex) {
+  var c = "#" + hex, t = ink(hex), pic = o("MenuFile"), dark = o("MenuTint")/100;
+  var lite = t == "#fff" ? "rgb(" + [0,1,2].map(function(n) {return 105 + Math.floor(part(hex,n) * .58);}).join(",") + ")" : c;
+  var css = "#nav button.on,.btn.hot,.key.wait,.tog.on{background-color:" + c + ";border-color:" + c + ";color:" + t + "}" +
+    ".tog.on:after{background:" + t + "}.pigment{fill:" + lite + "}#headline i,h3:before,.crest,.empty .icon,#saved .icon,.note .icon,.slot,.theme.on .icon{color:" + lite + "}" +
+    ".txt:focus,.num.foc,.said,.theme.on{border-color:" + lite + "}.keys button:focus{outline-color:" + lite + "}.keys .on:focus,.keys .hot:focus{outline-color:" + t + "}.keys .theme:focus,.keys .seg button:focus{outline-color:#fff}";
+  if (pic) css += "body{background:linear-gradient(rgba(9,12,18," + dark + "),rgba(9,12,18," + dark + ")),url('pictures/" + pic + "') center/cover}#poster{background:rgba(9,12,18,.65)}#side{background:rgba(9,12,18,.78)}.list{background:rgba(25,29,36,.92)}.more{background:rgba(14,17,22,.78)}#main{background:rgba(10,13,18,.18)}p,h3,.bar,.topline{color:#fff;text-shadow:0 1px 3px #000,0 0 4px #000}";
+  var el = document.getElementById("theme"); if (el.textContent != css) el.textContent = css;
+}
+var flakes = [], bits = [], fxTimer = 0, hueTimer = 0, hue = 0, fxc = document.getElementById("fx").getContext("2d");
+function rainbow() {
+  hue = (hue + 3) % 360;
+  theme([0, 8, 4].map(function (n) { var k = (n + hue / 30) % 12, v = .6 - .35 * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return ("0" + Math.round(v * 255).toString(16)).slice(-2); }).join(""));
+}
+function fxDraw() {
+  fxc.clearRect(0, 0, 780, 620); fxc.fillStyle = "rgba(236,241,255,.32)";
+  flakes.forEach(function (s) { s.y += s.v; s.x += Math.sin(s.y / 40) * .4; if (s.y > 624) { s.y = -4; s.x = Math.random() * 780; } fxc.beginPath(); fxc.arc(s.x, s.y, s.r, 0, 7); fxc.fill(); });
+  bits = bits.filter(function (b) { return --b.life > 0; });
+  bits.forEach(function (b) { b.x += b.dx; b.y += b.dy; b.dy += .25; fxc.fillStyle = "#" + o("Accent"); fxc.globalAlpha = b.life / 18; fxc.fillRect(b.x, b.y, 3, 2); fxc.globalAlpha = 1; });
+  if (!flakes.length && !bits.length) { clearInterval(fxTimer); fxTimer = 0; }
+}
+// on = the menu is visible. Everything stops when it closes.
+function fx(on) {
+  var snow = on && o("Snow") == 1, colours = on && o("Rainbow") == 1;
+  if (!snow) flakes = []; else while (flakes.length < 40) flakes.push({x: Math.random() * 780, y: Math.random() * 620, r: .65 + Math.random() * 1.3, v: .5 + Math.random() * 1.3});
+  if (!on) bits = [];
+  if (snow && !fxTimer) fxTimer = setInterval(fxDraw, 33);
+  if (!on && fxTimer) fxDraw();
+  if (colours && !hueTimer) hueTimer = setInterval(rainbow, 120);
+  if (!colours) { clearInterval(hueTimer); hueTimer = 0; theme(o("Accent")); }
+}
+document.addEventListener("mousedown", function (e) {
+  if (!D || o("Sparks") != 1) return;
+  for (var i = 0; i < 12; i++) bits.push({x: e.clientX, y: e.clientY, dx: Math.random() * 6 - 3, dy: Math.random() * -4, life: 18});
+  if (!fxTimer) fxTimer = setInterval(fxDraw, 33);
+});
 var seen = "";
+// Locator for the waiting state. The drawing is a guide, separate from readings.
+function locator() {
+  var boxes = "";
+  for (var i = 0; i < 10; i++) boxes += '<rect x="' + (58 + i * 10) + '" y="99" width="8" height="9" rx="1"/>';
+  return '<div class="guide"><svg width="520" height="124" viewBox="0 0 520 124" role="img" aria-label="Keep the bars at the top left and the skill slots at the bottom visible." focusable="false">' +
+    '<rect x="1" y="2" width="214" height="120" rx="5" fill="#10131a" stroke="#565e69"/>' +
+    '<path fill="#232932" d="M3 77 94 65h26l93 12v42H3z"/><path stroke="#333944" fill="none" d="m3 43 91 8v14L3 77m210-34-93 8v14l93 12M80 65l-62 54m118-54 62 54M3 87h210"/>' +
+    '<path fill="#555e6c" d="M101 35h14v13h-14zM96 50h24v24h-24zM86 52h8v21h-8zM122 52h8v21h-8zM97 76h10v18H97zM109 76h10v18h-10z"/>' +
+    '<path fill="#52e1a1" d="M13 14h65v4H13z"/><path fill="#54bfff" d="M13 21h62v4H13z"/><path fill="#ffb958" d="M13 28h33v4H13z"/>' +
+    '<g class="pigment">' + boxes + '<circle cx="87" cy="23" r="3"/><circle cx="164" cy="104" r="3"/></g>' +
+    '<path d="M87 23h118l28 12h27M164 104h41l28-12h27" fill="none" stroke="#959da9"/>' +
+    '<g fill="#f6f4ee" font-family="Segoe UI" font-size="14" font-weight="600"><text x="272" y="40">HP, stamina and hunger</text><text x="272" y="97">Skill slots</text></g></svg></div>';
+}
 function showCheck(json) {
   seen = json; var c = json && JSON.parse(json), el = document.getElementById("check"), h; if (!el) return;
   function r(good, name, val, tip) { return row('<span class="dot ' + (good ? "good" : "") + '"></span>' + label(name, good ? "" : tip) + '<b>' + val + '</b>'); }
-  if (!c) h = r(0, "Game", "Looking", "");
+  if (!c) h = r(0, "Game", "Looking…", "").replace('class="dot ', 'class="dot waiting ');
   else if (c.game < 2) h = r(0, "Game", c.game ? "Not visible" : "Not found", c.game ? "The game is minimized or its window is too small." : "Start Roblox and join Mighty Omega.");
   else {
     h = r(1, "Game", c.w + " x " + c.h) + r(c.hp >= 0, "HP", c.hp >= 0 ? c.hp + "%" : "Not found", "Join a server first. Nothing may cover the bars at the top left.") +
       r(c.st >= 0, "Stamina", c.st >= 0 ? c.st + "%" : "Not found", "Same as HP: both bars have to be visible.") +
+      r(c.food >= 0, "Hunger", c.food >= 0 ? c.food + "%" : "Not found", "The yellow bar below stamina has to be visible.") +
       r(c.slots.length, "Skill slots", c.slots.length || "Not found", "Nothing may cover the hotbar at the bottom.");
     if (c.slots.length) h += '<div class="more" style="padding-left:14px">' + c.slots.map(function (s) { return '<span class="slot' + (s.left ? "" : " good") + '"><b>' + s.key + '</b>' + (s.left > 0 ? (s.left / 1000).toFixed(1) + " s" : s.left ? "wait" : "ready") + '</span>'; }).join("") + '</div>';
   }
   h = '<div class="list">' + h + '</div>' + (c && c.game == 2 && (c.hp < 0 || c.st < 0 || !c.slots.length) ? '<p style="margin-top:12px">Still not found? Other windows must not cover the game, and the game has to be on this screen, not minimized.</p>' : '');
-  if (el.innerHTML != h) el.innerHTML = h;
+  if (!c || c.game < 2) h += '<h3>Keep these areas visible</h3>' + locator();
+  if (el.lastView != h) { el.innerHTML = h; el.lastView = h; syncRail(); }
 }
+var rail = document.getElementById("rail"), thumb = document.getElementById("thumb"), dragging = false, grab = 0;
+function syncRail() {
+  var extent = main.scrollHeight, tall = main.clientHeight;
+  rail.style.display = extent > tall ? "block" : "none";
+  if (extent <= tall) return;
+  var len = rail.clientHeight, grip = Math.max(32, Math.round(len * tall / extent));
+  thumb.style.height = grip + "px";
+  thumb.style.top = Math.round(main.scrollTop * (len - grip) / (extent - tall)) + "px";
+}
+main.addEventListener("scroll", syncRail);
+rail.onmousedown = function(e) {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  if (e.target != thumb) { main.scrollTop += (e.clientY < thumb.getBoundingClientRect().top ? -1 : 1) * (main.clientHeight - 36); return; }
+  dragging = true; grab = e.clientY - thumb.getBoundingClientRect().top;
+  if (rail.setCapture) rail.setCapture();
+};
+document.addEventListener("mousemove",function(e) {
+  if (dragging) main.scrollTop = (e.clientY - rail.getBoundingClientRect().top - grab) * (main.scrollHeight - main.clientHeight) / (rail.clientHeight - thumb.offsetHeight);
+});
+document.addEventListener("mouseup",function() { if (dragging && document.releaseCapture) document.releaseCapture(); dragging = false; });
+rail.onlosecapture = function() { dragging = false; };
+document.addEventListener("keydown",function(e) { if (e.keyCode == 9) document.body.className = "keys"; });
+document.addEventListener("mousedown",function() { document.body.className = ""; });
+var previous = "", switched = "", lastEditor = "";
 function render() {
-  var top = main.scrollTop; nav.innerHTML = pages.map(function (p) { return '<button class="' + (p == page ? "on" : "") + '" data-do="page" data-id="' + p + '">' + p + '</button>'; }).join("");
-  main.innerHTML = draw[page](); main.scrollTop = top;
+  var top = main.scrollTop, changed = previous != page, a = document.activeElement, restore = a && a.tagName == "BUTTON" && document.body.className == "keys";
+  if (changed) {
+    previous = page;
+    nav.innerHTML = pages.map(function(p,i) {
+      return (i % 4 === 0 && i < 12 ? '<div class="division">' + section(i) + '</div>' : '') +
+        '<button class="' + (p == page ? "on" : "") + '" aria-current="' + (p == page ? "page" : "false") + '" data-do="page" data-id="' + p + '">' + icon(p) + p + '</button>';
+    }).join("");
+    document.getElementById("headline").innerHTML = '<small>MO Macro<i></i> ' + section(pages.indexOf(page)) + '</small><h2>' + page + '</h2>';
+  }
+  document.getElementById("saved").innerHTML = icon("badge",33) + '<b title="' + esc(D.profile) + '">' + esc(D.profile) + '</b><small>Saved automatically</small>';
+  main.className = page == "Skills" || page == "Menu look" ? "compact" : "";
+  var editor = page == "Macros" ? mac : page == "On screen" ? opened : "";
+  main.innerHTML = '<div class="' + (changed ? 'content ' : editor && editor != lastEditor ? 'unfold ' : '') + (page == "Skills" ? "skills" : "") + '">' + draw[page]() + '</div>';
+  lastEditor = editor;
   if (page == "Screen check") showCheck(seen);
+  var buttons = main.querySelectorAll("button"), j, b, target;
+  for (j = 0; j < buttons.length; j++) {
+    b = buttons[j];
+    if (/(^| )(tog|dig|theme)( |$)/.test(b.className) || (b.parentNode.className == "seg" && b.getAttribute("data-do") != "font"))
+      b.setAttribute("aria-pressed", /(^| )(on|hot)( |$)/.test(b.className) ? "true" : "false");
+    if (b.className.indexOf("tog") === 0) {
+      var caption = b.parentNode.querySelector(".name,label");
+      b.setAttribute("aria-label", caption && caption.firstChild ? caption.firstChild.nodeValue : "Stop when I am hit");
+      if (!changed && switched == b.getAttribute("data-do") + ":" + b.getAttribute("data-id")) b.className += " changed";
+    }
+    if (restore && b.getAttribute("data-do") == a.getAttribute("data-do") && b.getAttribute("data-id") == a.getAttribute("data-id") &&
+        b.getAttribute("data-by") == a.getAttribute("data-by") && (b.getAttribute("data-val") == a.getAttribute("data-val") ||
+        (b.getAttribute("data-call") == a.getAttribute("data-call") && b.parentNode.className == "num" && b.innerText == a.innerText))) target = b;
+  }
+  switched = "";
+  if (restore && a.getAttribute("data-do") == "page") target = nav.querySelector(".on");
+  if (target) target.focus();
+  main.scrollTop = top;
+  syncRail();
   if ((page == "Screen check" ? 1 : 0) != D.check) call("check", "", page == "Screen check" ? 1 : 0);
 }
 // Keeps what is being typed when new values arrive.
 function load(json) {
-  D = JSON.parse(json); var a = document.activeElement, id = a && a.tagName == "INPUT" ? a.getAttribute("data-id") : "", v = a && a.value, dirty = a && a.dirty; render();
+  D = JSON.parse(json); var a = document.activeElement, id = a && a.tagName == "INPUT" ? a.getAttribute("data-id") : "", v = a && a.value, dirty = a && a.dirty; render(); fx(D.open);
   if (id) { var c = a.getAttribute("data-call"), n = main.querySelector('input[data-id="' + id + '"]' + (c ? '[data-call="' + c + '"]' : '')); if (n) { n.focus(); if (dirty) { n.value = v; n.dirty = true; } } }
 }
 function commit(el) { if (el.dirty) { el.dirty = false; call(el.getAttribute("data-call") || "set", el.getAttribute("data-id"), el.value); } }
 document.onclick = function (e) {
   var el = e.target; while (el && el.getAttribute && !el.getAttribute("data-do")) el = el.parentNode;
   if (!el || !el.getAttribute) return;
-  var what = el.getAttribute("data-do"), id = el.getAttribute("data-id"), was = sure, wasRec = recSure; wasProf = sureProf, wasUndo = sureUndo; sureUndo = false; sure = recSure = false; sureProf = 0;
+  var what = el.getAttribute("data-do"), id = el.getAttribute("data-id"), was = sure, wasRec = recSure, wasProf = sureProf, wasUndo = sureUndo; sureUndo = false; sure = recSure = false; sureProf = 0;
+  if (String(el.className).indexOf("tog") === 0) switched = what + ":" + id;
   if (what == "page") { page = id; seen = ""; main.scrollTop = 0; render(); D.check = page == "Screen check" ? 1 : 0; }
   else if (what == "open") { opened = opened == id ? "" : id; render(); }
   else if (what == "mac") { mac = mac == id ? 0 : Number(id); render(); }
@@ -218,6 +605,7 @@ document.onclick = function (e) {
   else if (what == "undo" && !wasUndo) { sureUndo = true; render(); }
   else if (what == "profDel" && wasProf != id) { sureProf = id; render(); }
   else if (/^(macro|step|rule|prof)[A-Z]/.test(what)) call(what, id, el.getAttribute("data-val"));
+  else if (what == "slot") { var s = o("SkillSlots"); call("set", "SkillSlots", s.indexOf(id) < 0 ? s + id : s.replace(id, "")); }
   else if (what == "flip") call("set", id, o(id) == 1 ? 0 : 1);
   else if (what == "set") call("set", id, el.getAttribute("data-val"));
   else if (what == "step") call("set", id, Number(o(id)) + Number(el.getAttribute("data-by")));

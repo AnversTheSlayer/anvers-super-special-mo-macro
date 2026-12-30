@@ -25,8 +25,8 @@ CheckJson() {
     if (DllCall("IsIconic", "ptr", hwnd) || !ClientPos(hwnd, x, y, w, h))
         return "{""game"":1}"
     view := ViewOf(hwnd, w, h), now := NowMs(), ReadHud(view, x, y, now)
-    t := "{""game"":2,""w"":" w ",""h"":" h ",""hp"":" (Hp < 0 ? -1 : Round(Hp * 100)) ",""st"":" (St < 0 ? -1 : Round(St * 100)) ",""slots"":["
-    Hp := St := -1      ; only for this page: no rule or macro may act on it
+    t := "{""game"":2,""w"":" w ",""h"":" h ",""hp"":" (Hp < 0 ? -1 : Round(Hp * 100)) ",""st"":" (St < 0 ? -1 : Round(St * 100)) ",""food"":" (Food < 0 ? -1 : Round(Food * 100)) ",""slots"":["
+    Hp := St := Food := -1      ; only for this page: no rule or macro may act on it
     if (now - view.seen < 700)
         Loop % view.slots.n
             t .= (A_Index > 1 ? "," : "") "{""key"":" Quote(view.keys ? Mod(view.keys[A_Index], 10) : "?") ",""left"":" Round(view.cds[A_Index].Left(now)) "}"

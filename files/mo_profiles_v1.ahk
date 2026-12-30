@@ -24,10 +24,8 @@ UseProfile(name) {
         return
     ReleaseHeld(), ResetRules(), Profile := name, INI := ProfileFile(name)
     IniWrite %name%, %BASE%, Profile, Last
-    for id, d in Defs {
-        IniRead saved, % OptFile(d.sec), % d.sec, %id%, % d.val
-        Opt[id] := Clean(id, saved)
-    }
+    for id, d in Defs
+        Opt[id] := Clean(id, ReadOpt(OptFile(d.sec), id))
     OptChanged("Fm1HitMs"), Hud.stale := true, LoadKeys()
     Macros := [], LoadMacros(), Rules := [], LoadRules()
     BindKeys(), Note("profile " name), Settings.Push()
@@ -59,6 +57,7 @@ EditProfile(what, id, val) {
             FileAppend,, %file%, UTF-16
         IniDelete %file%, Profile
         IniDelete %file%, Update
+        IniDelete %file%, Guard
         UseProfile(name)
     } else if (what = "profName" && id > 1 && (name := list[id])) {
         to := CleanName(val)

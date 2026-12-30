@@ -83,8 +83,10 @@ FindBars(pic) {      ; "top" is the HP bar: a variable called hp would be the gl
             }
             if (run >= 8 && !top)
                 top := {mid: y - 1 - run // 2, end: y, run: run}
-            else if (run >= 8 && Abs(run - top.run) <= top.run * 0.35)
-                return {hp: BarSpan(pic, x, top.mid), st: BarSpan(pic, x, y - 1 - run // 2)}
+            else if (run >= 8 && Abs(run - top.run) <= top.run * 0.35) {
+                found := {hp: BarSpan(pic, x, top.mid), st: BarSpan(pic, x, y - 1 - run // 2)}, found.food := FoodSpan(pic, found.hp, found.st)
+                return found
+            }
             if (top && y - top.end > top.run * 2)
                 top := 0
             run := 0
@@ -92,6 +94,15 @@ FindBars(pic) {      ; "top" is the HP bar: a variable called hp would be the gl
         x += 2
     }
     return ""
+}
+
+; The yellow hunger bar: right below stamina and about half as long. "" when it is not there.
+FoodSpan(pic, top, low) {
+    len := low.r - low.l, y := Round(low.y + (low.y - top.y) * 0.9)
+    if (y >= pic.h)
+        return ""
+    bar := BarSpan(pic, Round(low.l + len * 0.03), y)
+    return Abs((bar.r - bar.l) / len - 0.534) < 0.08 ? bar : ""
 }
 
 ; The black brush frame closes the bar on both sides.
@@ -110,6 +121,17 @@ BarSpan(pic, x, y) {
         ends.Push(last)
     }
     return {l: ends[1], r: ends[2], y: y}
+}
+
+; HP and stamina, -1 when something covers the bars. dx, dy as in ReadBar.
+ReadBars(pic, b, dx, dy, ByRef top, ByRef low) {
+    top := low := -1
+    ; Both black frame ends must still be there, otherwise a menu covers the bars.
+    pic.At(b.hp.r + 2 - dx, b.hp.y - dy, r1, g1, b1), pic.At(b.st.r + 2 - dx, b.st.y - dy, r2, g2, b2)
+    if (Max(r1, g1, b1, r2, g2, b2) < 40)
+        top := ReadBar(pic, b.hp, true, dx, dy), low := ReadBar(pic, b.st, false, dx, dy)
+    if (top = 0 && low = 0)      ; a black screen, not two empty bars
+        top := low := -1
 }
 
 ; Filled fraction 0..1. Grey is empty; pure red is recoverable HP and does not count.
