@@ -156,7 +156,7 @@ Shade(color, amount) {
 
 ; ---------- parts on the screen ----------
 
-class Part {
+class PartWindow {      ; not "Part": names ignore case, a variable called part would replace the class
     at := "", key := "", shown := false, dragging := false, hidden := false, trail := -1, tHit := 0, tTrail := 0
 
     __New(def) {
@@ -214,7 +214,7 @@ class Hud {
         if !this.parts {
             this.parts := {}
             for i, def in Parts
-                this.parts[def.id] := new Part(def)
+                this.parts[def.id] := new PartWindow(def)
         }
         if this.stale
             this.stale := false, this.look += 1      ; part of every key, so everything is drawn again

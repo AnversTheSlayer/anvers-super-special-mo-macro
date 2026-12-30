@@ -1,11 +1,12 @@
 ﻿#Requires AutoHotkey v1.1.33+
 ; Updates: looks at the start whether a newer version was published, checks every file and installs it.
 ; The lines below are filled in by publish.py. Without an address nothing is looked up.
-global VERSION := 2
+global VERSION := 3
 global UPDATE_URL := "https://raw.githubusercontent.com/AnversTheSlayer/anvers-super-special-mo-macro/main/"
 global NEWS := {}
 NEWS[1] := "First version"
 NEWS[2] := "Block now comes before M1, Q and macros. New: combo finisher, macros that stop when you get hit, FM1 and FM2 on one key, share codes for macros and profiles, a Screen check page. Fixed: HP could read as 0 when the bar was hidden."
+NEWS[3] := "Fixed: the bars, cooldowns and the PAUSED sign did not show for anyone with a saved macro or rule."
 global Upd := {text: ""}
 
 UpdateStart() {
