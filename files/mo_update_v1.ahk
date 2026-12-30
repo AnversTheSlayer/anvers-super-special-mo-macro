@@ -1,7 +1,7 @@
 ﻿#Requires AutoHotkey v1.1.33+
 ; Updates: looks at the start whether a newer version was published, checks every file and installs it.
 ; The lines below are filled in by publish.py. Without an address nothing is looked up.
-global VERSION := 5
+global VERSION := 6
 global UPDATE_URL := "https://raw.githubusercontent.com/AnversTheSlayer/anvers-super-special-mo-macro/main/"
 global NEWS := {}
 NEWS[1] := "First version"
@@ -9,6 +9,7 @@ NEWS[2] := "Block now comes before M1, Q and macros. New: combo finisher, macros
 NEWS[3] := "Fixed: the bars, cooldowns and the PAUSED sign did not show for anyone with a saved macro or rule."
 NEWS[4] := "New look for the menu and the bars. New: use a skill and go back to your style with one key, hunger and sweat warnings, stamina bar next to you, Discord alerts and anti-AFK while away, your own pictures and menu themes. Fixed: empty settings showed ERROR."
 NEWS[5] := "Fixed: after switching from one game window to another, the skill timers could stay empty and skills on cooldown were not skipped."
+NEWS[6] := "Fixed: with the settings window open, the display stayed on top of other programs after alt-tabbing. It now hides until the game or the settings are in front again."
 global Upd := {text: ""}
 
 UpdateStart() {

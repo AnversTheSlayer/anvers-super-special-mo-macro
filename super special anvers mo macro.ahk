@@ -501,7 +501,9 @@ ScreenTick() {
         Hp := St := Food := -1
         ReleaseHeld(), ResetRules()
         if Settings.IsOpen()
-            CheckTick(), ShowSample()
+            CheckTick()
+        if (Settings.IsOpen() && WinActive("ahk_pid " DllCall("GetCurrentProcessId")))      ; not over other programs
+            ShowSample()
         else
             Hud.Hide()
         return
@@ -531,7 +533,7 @@ ClientPos(hwnd, ByRef x, ByRef y, ByRef w, ByRef h) {
     return w >= 400 && h >= 300
 }
 
-; While the settings are open, the parts show sample texts over the game, or over the desktop without one.
+; While the settings are in front, the parts show sample texts over the game, or over the desktop without one.
 ShowSample() {
     area := {x: 0, y: 0, w: A_ScreenWidth, h: A_ScreenHeight}, slots := ""
     hwnd := WinExist(GAME)
