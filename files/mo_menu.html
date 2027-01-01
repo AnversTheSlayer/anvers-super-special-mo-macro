@@ -310,7 +310,7 @@ function preview(id, extraClass) {
 }
 var draw = {
   "Features": function () {
-    var h = '<div class="topline"><span>Action</span><span>Mode</span>Interval</div><div class="list">';
+    var h = (D.update ? '<div class="list">' + row(tog("AutoUpdate") + label("Automatic updates", "Version " + D.version + " · " + D.update) + '<button class="btn" data-do="update">Check now</button>') + '</div><br>' : "") + '<div class="topline"><span>Action</span><span>Mode</span>Interval</div><div class="list">';
     D.features.forEach(function (x) {
       var m = o(x.id + "Mode");
       h += row(tog(x.id + "On") + '<div class="name">' + esc(x.name) + '<small>' + (x.key ? '<span class="bind">' + esc(x.key) + '</span>' : '') + esc(x.note) + '</small></div>' +
@@ -326,7 +326,7 @@ var draw = {
       row(label("Go back to slot", "Leave empty if your fists stay selected") + '<input class="txt" style="width:52px;text-align:center" placeholder="–" data-id="FinBack" value="' + esc(o("FinBack")) + '">') +
       '</div><h3>FM1 and FM2 on one key</h3><div class="list">' + row(label("Wait between F and the click", "Set the two keys on the Keys page") + num("CounterMs", 10) + '<span class="unit">ms</span>') + '</div><h3>Cooldowns before the first measurement</h3><div class="list">';
     [["Fm1HitMs", "FM1 after a hit"], ["Fm1MissMs", "FM1 after a miss"], ["Fm2Ms", "FM2"]].forEach(function (x) { h += row(label(x[1]) + num(x[0], 100) + '<span class="unit">ms</span>'); });
-    if (D.update) h += '</div><h3>Updates</h3><div class="list">' + row(tog("AutoUpdate") + label("Update by itself", "Version " + D.version + " · " + D.update) + '<button class="btn" data-do="update">Check now</button>') +
+    if (D.update && (D.news.length || D.undo)) h += '</div><h3>Updates</h3><div class="list">' +
       (D.news.length ? '<div class="more" style="padding-left:66px"><b>What is new</b>' + D.news.map(function (x) { return '<div class="news"><span>Version ' + x.v + '</span>' + esc(x.text) + '</div>'; }).join("") + '</div>' : "") +
       (D.undo ? row(label("Go back to version " + D.undo, "Your settings stay as they are") + '<button class="btn" data-do="undo">' + (sureUndo ? "Click again to go back" : "Go back") + '</button>') : "");
     return h + '</div>';

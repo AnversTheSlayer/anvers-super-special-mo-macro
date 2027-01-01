@@ -1,7 +1,7 @@
 ﻿#Requires AutoHotkey v1.1.33+
 ; Updates: looks at the start whether a newer version was published, checks every file and installs it.
 ; The lines below are filled in by publish.py. Without an address nothing is looked up.
-global VERSION := 8
+global VERSION := 9
 global UPDATE_URL := "https://raw.githubusercontent.com/AnversTheSlayer/anvers-super-special-mo-macro/main/"
 global NEWS := {}
 NEWS[1] := "First version"
@@ -12,6 +12,7 @@ NEWS[5] := "Fixed: after switching from one game window to another, the skill ti
 NEWS[6] := "Fixed: with the settings window open, the display stayed on top of other programs after alt-tabbing. It now hides until the game or the settings are in front again."
 NEWS[7] := "New: Auto train page. Starts the game's own Macro training for you, and swaps servers through the game's server list by region and player limit, then presses Play and trains again. Can swap when attacked or reconnect while away. Discord alerts can ping your user ID."
 NEWS[8] := "New: Gym training page, based on Cream's Macro. Trains striking, bench, squat, durability, treadmill and running, eats by itself, runs from attackers, Discord reports, 15 second clips, player list film. New and little tested in the real game, so stay near at first."
+NEWS[9] := "New: the switch for automatic updates is now at the top of the Features page. Fixed: switching it off now also stops an update that is already on its way. Check now still works when it is off."
 global Upd := {text: ""}
 
 UpdateStart() {
@@ -62,6 +63,7 @@ UpdateGet(path) {
 }
 UpdateEnd(text) {
     SetTimer UpdateTick, Off
+    SetTimer UpdateInstall, Off
     UpdateClean()
     Upd := {text: text}, Settings.Push()
 }
@@ -69,7 +71,13 @@ UpdateClean() {      ; asks first, because removing a missing folder is an error
     if FileExist(A_ScriptDir "\files\update")
         FileRemoveDir %A_ScriptDir%\files\update, 1
 }
+; Switched off while an update that nobody asked for was on its way.
+UpdateUnwanted() {
+    return !Opt.AutoUpdate && !Upd.asked
+}
 UpdateTick() {
+    if UpdateUnwanted()
+        return UpdateEnd("")
     try {
         if !Upd.req.WaitForResponse(0) {
             if (A_TickCount > Upd.until)
@@ -121,6 +129,8 @@ UpdateList(text) {
 }
 ; Never in the middle of a fight or while the settings are open. All files or none.
 UpdateInstall() {
+    if UpdateUnwanted()
+        return UpdateEnd("")
     if (Settings.IsOpen() || Cream.on || Rec.on || Tip.m1 || Tip.q || MacroRunning() || Held.Count() || A_TimeIdlePhysical < 2000)
         return
     SetTimer UpdateInstall, Off
