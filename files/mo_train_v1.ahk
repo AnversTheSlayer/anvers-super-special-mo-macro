@@ -43,6 +43,8 @@ SwapBegin(step, hwnd, wait) {
         return false
     if (A_PtrSize = 4)
         bad := "This needs 64-bit AutoHotkey"
+    else if Cream.on
+        bad := "The gym training runs"
     else if !(hwnd := hwnd ? hwnd : GameNow())
         bad := "The game is not open"
     else if !Reader()
@@ -458,6 +460,8 @@ TrainKey() {
         return SwapEnd("Stopped")
     if !(hwnd := GameNow())
         return SwapSay("The game is not open")
+    if Cream.on
+        return SwapSay("The gym training runs")
     if (A_PtrSize = 4)
         return SwapSay("This needs 64-bit AutoHotkey")
     Settings.Close(), ReleaseHeld(), Swap.hwnd := hwnd

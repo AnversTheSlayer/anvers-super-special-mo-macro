@@ -24,7 +24,7 @@ AwayTick() {
 ; ---------- guard ----------
 
 GuardTick(now) {
-    if (!((Opt.GuardOn && GuardLink != "") || Opt.SwapHit || Opt.SwapKick) || Swap.step != "" || A_TimeIdlePhysical < Opt.GuardAway * 1000) {
+    if (!((Opt.GuardOn && GuardLink != "") || Opt.SwapHit || Opt.SwapKick) || Swap.step != "" || Cream.on || A_TimeIdlePhysical < Opt.GuardAway * 1000) {
         Guard.on := false
         return
     }
@@ -92,13 +92,15 @@ GuardSend(kind, text, hwnd, now) {
         return
     Guard.sent[kind] := now, LinkSend(text, hwnd ? GameShot(hwnd) : "", Opt.GuardPing)
 }
-LinkSend(text, pic, ping := false) {
+; edit = {id: ...}: sends one message and changes that one from then on.
+LinkSend(text, pic, ping := false, edit := "") {
     who := Opt.GuardUser, text := (!ping ? "" : who = "" ? "@everyone " : "<@" who "> ") "**Macro guard**: " text
-    json := "{""content"":" Quote(text) ",""allowed_mentions"":{""parse"":[" (ping && who = "" ? """everyone""" : "") "]" (ping && who != "" ? ",""users"":[""" who """]" : "") "}}"
+    json := "{""content"":" Quote(text) ",""allowed_mentions"":{""parse"":[" (ping && who = "" ? """everyone""" : "") "]" (ping && who != "" ? ",""users"":[""" who """]" : "") "}" (edit && pic ? ",""attachments"":[{""id"":0}]" : "") "}"
+    Guard.edit := edit
     try {
         body := LinkBody(json, pic, "mo" A_TickCount "x" A_Now)
         Guard.req := ComObjCreate("WinHttp.WinHttpRequest.5.1"), Guard.req.SetTimeouts(10000, 10000, 20000, 20000)
-        Guard.req.Open("POST", GuardLink, true), Guard.req.SetRequestHeader("Content-Type", "multipart/form-data; boundary=" body.mark)
+        Guard.req.Open(edit.id ? "PATCH" : "POST", GuardLink (edit.id ? "/messages/" edit.id : edit ? "?wait=true" : ""), true), Guard.req.SetRequestHeader("Content-Type", "multipart/form-data; boundary=" body.mark)
         Guard.req.Send(body.data), Guard.until := A_TickCount + 60000, Guard.text := "Sending"
         SetTimer LinkSent, 200
     } catch
@@ -111,13 +113,29 @@ LinkSent() {
                 LinkEnd("Could not reach Discord", true)
             return
         }
-        code := Guard.req.Status
+        code := Guard.req.Status, edit := Guard.edit
+        if (edit && code = 200 && !edit.id)
+            edit.id := MessageId(Guard.req.ResponseText)
+        else if (edit.id && code = 404) {      ; you deleted the message: the next one is new
+            edit.id := ""
+            return LinkEnd("The message was deleted, the next one is new")
+        }
         if (code = 200 || code = 204)
             LinkEnd("Last message sent at " A_Hour ":" A_Min)
         else
             LinkEnd(code = 401 || code = 404 ? "Discord does not know this link any more" : "Discord did not take it (" code ")", true)
     } catch
         LinkEnd("Could not reach Discord", true)
+}
+; The id of the message itself, not of its author or picture.
+MessageId(json) {
+    out := "", pos := 1
+    while (at := RegExMatch(json, """(?:\\.|[^""\\])*""", part, pos))      ; brackets inside texts do not count
+        out .= SubStr(json, pos, at - pos) RegExReplace(part, "[{}]"), pos := at + StrLen(part)
+    json := out SubStr(json, pos)
+    while RegExMatch(json, "(?<!^)\{[^{}]*\}")
+        json := RegExReplace(json, "(?<!^)\{[^{}]*\}")
+    return RegExMatch(json, """id""\s*:\s*""(\d+)""", m) ? m1 : ""
 }
 LinkEnd(text, bad := false) {
     SetTimer LinkSent, Off

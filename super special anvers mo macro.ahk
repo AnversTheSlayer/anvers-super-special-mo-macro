@@ -35,6 +35,7 @@ global Defs := {}, Opt := {}
 #Include %A_ScriptDir%\files\mo_guard_v1.ahk
 #Include %A_ScriptDir%\files\mo_pictures_v1.ahk
 #Include %A_ScriptDir%\files\mo_train_v1.ahk
+#Include %A_ScriptDir%\files\mo_cream_v1.ahk
 
 ; send = game key this action presses. Actions without it are the macro's own.
 global Actions := [{id: "AutoM1", name: "Hold M1", key: "LButton", group: "Features"}
@@ -55,7 +56,11 @@ global Actions := [{id: "AutoM1", name: "Hold M1", key: "LButton", group: "Featu
     , {id: "Mount", name: "Mount", key: "", send: "v", group: "Game keys"}
     , {id: "Roll", name: "Jump / roll", key: "", send: "Space", group: "Game keys"}
     , {id: "DoFm1", name: "FM1 (F + left click)", key: "", fm: 1, group: "Game keys"}
-    , {id: "DoFm2", name: "FM2 (F + right click)", key: "", fm: 2, group: "Game keys"}]
+    , {id: "DoFm2", name: "FM2 (F + right click)", key: "", fm: 2, group: "Game keys"}
+    , {id: "CreamStart", name: "Start / stop the gym training", key: "", group: "Gym training"}
+    , {id: "CreamStop", name: "Stop it", key: "Space", group: "Gym training", own: true}
+    , {id: "CreamInv", name: "Your inventory key in the game", key: "", group: "Gym training", own: true}
+    , {id: "CreamClip", name: "Save a clip", key: "", group: "Gym training", own: true}]     ; own = no hotkey of the macro
 Loop 10
     Actions.Push({id: "Slot" A_Index, name: "Slot " Mod(A_Index, 10), key: "", send: Mod(A_Index, 10) "", group: "Hotbar"})
 
@@ -127,7 +132,7 @@ QuitMacro() {
     ExitApp
 }
 BeforeExit() {
-    ReleaseHeld()
+    CreamQuit(), ReleaseHeld()
 }
 ; SingleInstance does not see a copy that runs in the other AutoHotkey version or from another folder.
 CloseOtherCopies() {
@@ -151,8 +156,13 @@ BindKeys() {
     for i, name in Bound
         Hotkey %name%, Off
     Bound := []
+    if Cream.on {
+        CreamBind()
+        Hotkey IfWinActive
+        return
+    }
     for i, act in Actions {
-        if (act.key = "" || act.key = act.send || (Auto.HasKey(act.id) && !Opt[act.id "On"]) || (Paused && act.id != "Settings" && act.id != "Pause"))
+        if (act.key = "" || act.own || act.key = act.send || (Auto.HasKey(act.id) && !Opt[act.id "On"]) || (Paused && act.id != "Settings" && act.id != "Pause"))
             continue
         try {
             if IsSkillSlot(act.send)
@@ -171,6 +181,8 @@ BindKeys() {
                 Bind(act.key, Func("TrainKey"))
             else if (act.id = "SwapServer")
                 Bind(act.key, Func("SwapKey"))
+            else if (act.id = "CreamStart")
+                Bind(act.key, Func("CreamKey"))
             else if (act.id = "AutoRun")
                 Bind("*" act.key, Func("RunKey")), Bind("*" act.key " up", Func("RunKeyUp"))
             else if act.fm
@@ -417,6 +429,8 @@ class HoldKey {
 }
 
 AutoTick() {
+    if Cream.on
+        return
     active := !Paused && WinActive(GAME), now := NowMs()
     if Rec.on
         RecTick(active, now)
@@ -479,6 +493,8 @@ IsDown(key) {
 }
 
 TogglePause() {
+    if Cream.on
+        return CreamStop()
     Paused := !Paused
     ReleaseHeld(), BindKeys()
     Note(Paused ? "paused" : "macro on")
@@ -488,7 +504,7 @@ TogglePause() {
 OpenSettings() {
     if Rec.on
         RecStop()
-    ReleaseHeld()
+    CreamStop(), ReleaseHeld()
     Settings.Show()
 }
 
@@ -503,6 +519,8 @@ ScreenTick() {
     if ((Tip.spam || Tip.q || MacroRunning()) && NowMs() - last < 90)
         return
     last := NowMs()
+    if Cream.on      ; its engine reads the screen, so nothing may lie on the game
+        return Hud.Hide()
     hwnd := WinActive(GAME)
     if !hwnd {
         Hp := St := Food := -1

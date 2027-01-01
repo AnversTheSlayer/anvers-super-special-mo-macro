@@ -1,7 +1,7 @@
 ﻿#Requires AutoHotkey v1.1.33+
 ; Updates: looks at the start whether a newer version was published, checks every file and installs it.
 ; The lines below are filled in by publish.py. Without an address nothing is looked up.
-global VERSION := 7
+global VERSION := 8
 global UPDATE_URL := "https://raw.githubusercontent.com/AnversTheSlayer/anvers-super-special-mo-macro/main/"
 global NEWS := {}
 NEWS[1] := "First version"
@@ -11,6 +11,7 @@ NEWS[4] := "New look for the menu and the bars. New: use a skill and go back to 
 NEWS[5] := "Fixed: after switching from one game window to another, the skill timers could stay empty and skills on cooldown were not skipped."
 NEWS[6] := "Fixed: with the settings window open, the display stayed on top of other programs after alt-tabbing. It now hides until the game or the settings are in front again."
 NEWS[7] := "New: Auto train page. Starts the game's own Macro training for you, and swaps servers through the game's server list by region and player limit, then presses Play and trains again. Can swap when attacked or reconnect while away. Discord alerts can ping your user ID."
+NEWS[8] := "New: Gym training page, based on Cream's Macro. Trains striking, bench, squat, durability, treadmill and running, eats by itself, runs from attackers, Discord reports, 15 second clips, player list film. New and little tested in the real game, so stay near at first."
 global Upd := {text: ""}
 
 UpdateStart() {
@@ -120,7 +121,7 @@ UpdateList(text) {
 }
 ; Never in the middle of a fight or while the settings are open. All files or none.
 UpdateInstall() {
-    if (Settings.IsOpen() || Rec.on || Tip.m1 || Tip.q || MacroRunning() || Held.Count() || A_TimeIdlePhysical < 2000)
+    if (Settings.IsOpen() || Cream.on || Rec.on || Tip.m1 || Tip.q || MacroRunning() || Held.Count() || A_TimeIdlePhysical < 2000)
         return
     SetTimer UpdateInstall, Off
     dir := A_ScriptDir "\files\update\", paths := []

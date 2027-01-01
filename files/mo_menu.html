@@ -20,10 +20,10 @@ h1 small { display:block; color:#c7c9cf; font:700 10px/13px Bahnschrift,"Segoe U
 h1 span,h2 { display:inline-block; transform:skewX(-10deg); font:normal 29px/32px Impact,"Arial Black",sans-serif; letter-spacing:1px }
 #nav { padding:1px 10px }
 .division { font:700 11px/14px Bahnschrift,"Segoe UI"; color:#9097a5; letter-spacing:1.7px; margin:10px 0 4px 12px; text-transform:uppercase }
-#nav button { display:block; width:100%; height:27px; padding:0 10px 0 12px; margin:0; text-align:left; color:#bdc3cc; font-weight:500; border-radius:3px; position:relative }
+#nav button { display:block; width:100%; height:25px; padding:0 10px 0 12px; margin:0; text-align:left; color:#bdc3cc; font-weight:500; border-radius:3px; position:relative }
 #nav button:hover { background:#20242b; color:white }
 #nav .on { font-weight:700 }
-#nav .on:after { content:""; position:absolute; width:4px; height:13px; top:8px; right:14px; background:currentColor; box-shadow:6px 0 currentColor; transform:skewX(-21deg); opacity:.4 }
+#nav .on:after { content:""; position:absolute; width:4px; height:13px; top:6px; right:14px; background:currentColor; box-shadow:6px 0 currentColor; transform:skewX(-21deg); opacity:.4 }
 #saved { position:absolute; bottom:0; left:14px; right:14px; height:58px; padding:9px 0 0 42px; border-top:1px solid #292c31; line-height:18px }
 #saved .icon { position:absolute; top:14px; left:2px; padding:5px; background:#21242b; border-radius:3px }
 #saved b { display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; font-weight:600 }
@@ -251,7 +251,7 @@ p:last-child { margin-bottom:0 }
 <canvas id="fx" width="780" height="620"></canvas>
 <script>
 var D = null, page = "Features", opened = "", mac = 0, modes = ["Once", "While held", "Toggle"], acts = {tap: "Press", down: "Hold down", up: "Let go", wait: "Wait", ready: "Ready skill"}, sure = false, recSure = false, sureProf = 0, sureUndo = false, main = document.getElementById("main"), nav = document.getElementById("nav");
-var pages = ["Features", "Skills", "Macros", "Rules", "Warnings", "While away", "Auto train", "Profiles", "Keys", "On screen", "Pictures", "Style", "Menu look", "Screen check"], fonts = ["Bahnschrift", "Segoe UI", "Arial", "Calibri", "Comic Sans MS", "Consolas", "Impact", "Tahoma", "Verdana"];
+var pages = ["Features", "Skills", "Macros", "Rules", "Warnings", "While away", "Auto train", "Gym training", "Profiles", "Keys", "On screen", "Pictures", "Style", "Menu look", "Screen check"], fonts = ["Bahnschrift", "Segoe UI", "Arial", "Calibri", "Comic Sans MS", "Consolas", "Impact", "Tahoma", "Verdana"];
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
 function o(id) { return D.opt[id]; }
 function call(what, id, val) { window.ahk(what, id === undefined ? "" : id, val === undefined ? "" : String(val)); }
@@ -276,6 +276,7 @@ var marks = {
   "Warnings":"M4 17h16l-2-3v-4a6 6 0 0 0-12 0v4zM10 20q2 2 4 0M12 2v2",
   "While away":"M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5zM12 7v5l3 2",
   "Auto train":"M2 9h3v6H2zM5 6h3v12H5zM8 11h8v2H8zM16 6h3v12h-3zM19 9h3v6h-3z",
+  "Gym training":"M12 3a3 3 0 1 1 0 6 3 3 0 1 1 0-6zM3 12h18M5 9v6M2 10v4M19 9v6M22 10v4M9 12v9h6v-9M12 15v6",
   "Profiles":"M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0zM4 21a8 6 0 0 1 16 0z",
   "Keys":"M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2zM6 9h.4M10 9h.4M14 9h.4M18 9h.4M6 12h.4M10 12h.4M14 12h.4M18 12h.4M8 15h8",
   "On screen":"M4 4h16q1 0 1 1v11q0 1-1 1H4q-1 0-1-1V5q0-1 1-1zM8 21h8m-4-4v4M6 8h7M6 11h4",
@@ -292,7 +293,7 @@ function icon(id, size) {
   size = size || 18;
   return '<svg class="icon" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="' + marks[id] + '"/></svg>';
 }
-function section(i) { return sections[i < 4 ? 0 : i < 9 ? 1 : 2]; }
+function section(i) { return sections[i < 4 ? 0 : i < 10 ? 1 : 2]; }
 function note(s) { return '<p class="note" style="margin-top:12px">' + icon("info",17) + '<span>' + s + '</span></p>'; }
 function empty(s) { return '<div class="empty">' + icon(page,24) + s + '</div>'; }
 function preview(id, extraClass) {
@@ -369,6 +370,40 @@ var draw = {
       row(tog("SwapKick") + label("When I get disconnected", "Only while you are away: presses Reconnect"), o("SwapKick") != 1) +
       row(label("Wait before Reconnect", "After a disconnect") + num("SwapWait", 5) + '<span class="unit">s</span>') + '</div>' +
       note("Leaving in a fight can cost you in the game. The game stays open while it swaps. You are away after " + esc(o("GuardAway")) + " s without input, see <b>While away</b>.");
+  },
+  "Gym training": function () {
+    var c = D.cream, m = +o("CreamMode"), name = c.modes[m], lift = m == 2 || m == 3, run = m > 4, spot = o("CreamSpot" + m), ms = '<span class="unit">ms</span>', pct = '<span class="unit">%</span>';
+    function btn(what, text, hot) { return '<button class="btn small ' + (hot ? "hot" : "") + '" data-do="' + what + '">' + text + '</button>'; }
+    function choose(id, list) { return '<span class="seg">' + list.map(function (x) { return '<button class="' + (o(id) == x[0] ? "on" : "") + '" data-do="set" data-id="' + id + '" data-val="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</span>'; }
+    function levels(n) { var l = [[0, "Best"]]; for (var i = 1; i <= n; i++) l.push([i, i]); return choose("CreamLevel" + m, l); }
+    var h = '<p>Plays the training machines by itself: it reads the screen, clicks the targets, eats and runs away. Stand at the machine first.</p>' + (c.text ? '<p class="said">' + esc(c.text) + '</p>' : "") + '<h3>Training</h3><div class="list"><div class="more" style="padding-left:14px">' +
+      c.modes.map(function (t, i) { return '<button class="btn small ' + (m == i ? "hot" : "") + '" style="margin:0 8px 8px 0" data-do="set" data-id="CreamMode" data-val="' + i + '">' + esc(t) + '</button>'; }).join("") + '</div>' +
+      row(label("Start " + name, "The game window becomes 800 x 599 until it ends") + '<button class="btn small hot" style="margin-right:8px" data-do="creamStart">Start</button>' + keyBtn("CreamStart", keyOf("CreamStart"))) +
+      row(label("Stop key", "Escape stops it too") + keyBtn("CreamStop", keyOf("CreamStop"))) + '</div><h3>' + esc(name) + '</h3><div class="list">';
+    if (m < 2) h += row(label("Stop at body fatigue") + choose("CreamGoal", [[0, "Off"], [65, "65%"], [85, "85%"]]));
+    if (m == 0) h += row(tog("CreamRhythm") + label("Use Rhythm", "Presses R when its bar is empty"), o("CreamRhythm") != 1) + row(tog("CreamScalar") + label("Use scalar from slot 2", "Your style stays in slot 1"), o("CreamScalar") != 1) +
+      row(label("Time for four left punches") + num("CreamDelay", 25) + ms) + row(label("Wait before the right punch") + num("CreamGap1", 25) + ms) + row(label("Wait after the right punch") + num("CreamGap2", 25) + ms) +
+      row(label("Measure these times", "Hit the bag with full stamina while it watches") + btn("creamDefaults", "Defaults") + btn("creamCheck", "Measure")) + row(label("Fatigue of 7 sets", "Trains seven sets and tells you how much they gave") + btn("creamSeven", "Test"));
+    if (m == 1) h += [1, 2, 3, 4].map(function (i) { return row(label("After left punch " + i) + num("CreamHit" + i, 25) + ms); }).join("") + row(label("After the right punch") + num("CreamHit5", 25) + ms) + row(label("Default times") + btn("creamDefaults", "Restore"));
+    if (m == 1 || m == 4) h += row(label("Buy spot", spot ? "Saved at " + spot + ". Your place and camera have to stay the same" : "Where to click to buy the training again") + (spot ? btn("creamPreview", "Preview") : "") + btn("creamPick", spot ? "Change" : "Choose", !spot));
+    if (m == 4) h += row(label("Slots", "The tool goes to slot 1. It is switched off before your HP gets low"));
+    if (lift) h += row(label("Weight", "Best = the highest one you have unlocked") + levels(6)) + row(tog("CreamProtein") + label("Use protein from slot 1", "Keep it there, food goes behind it"), o("CreamProtein") != 1);
+    if (run) h += row(label("Level", "Best = the highest one you have unlocked") + levels(5)) + row(label("Stamina", ["Learns how long to wait before the first key", "Starts every round with full stamina", "Never waits for stamina"][o("CreamPace")]) + pick("CreamPace", ["Learn", "Full first", "Ignore"])) +
+      (o("CreamPace") == 0 ? row(label("Learned waits", o("CreamLearn" + m).split("|")[0].split(" ").map(function (s, i) { return "Level " + (i + 1) + ": " + s + " s"; }).join(", ")) + btn("creamForget", "Forget")) : "");
+    h += '</div><h3>Food</h3><div class="list">' + row(tog("CreamEat") + label("Eat by itself", "Takes food from the hotbar, or from the inventory"), o("CreamEat") != 1) + row(label("Eat below") + num("CreamLow", 5) + pct) + row(label("Until") + num("CreamHigh", 5) + pct) +
+      row(label("Inventory key in the game", "Not set = the key left of 1") + keyBtn("CreamInv", keyOf("CreamInv"))) + row(label("Try it", "Eats once with the slots of " + name + ", only when hunger is low") + btn("creamFood", "Test food")) + '</div><h3>Fights</h3>' + (m == 4 ? '<p>Solo Durability lowers your HP itself, so it does not watch for fights.</p>' : "") + '<div class="list">' +
+      row(tog("CreamEscape") + label("Run away", "When the name plate is red and your HP is at or below") + num("CreamRunHp", 5) + pct, o("CreamEscape") != 1) +
+      row(label("Turning strength", "Increase it when your mouse sensitivity is low") + btn("creamRun", "Test 10 s") + num("CreamPower", 100) + '<span class="unit"></span>') +
+      row(label("At very low HP", o("CreamCritical") == 2 ? "Leaving in a fight can cost you in the game" : "") + pick("CreamCritical", ["Nothing", "Stop", "Close Roblox"])) + (o("CreamCritical") > 0 ? row(label("Very low is") + num("CreamStopHp", 5) + pct) : "") +
+      row(tog("CreamPlayers") + label("Film the player list", "Points at every name while you run away") + btn("creamList", "Test"), o("CreamPlayers") != 1) +
+      row(tog("CreamInvite") + label("Decline event invitations", "They cover the screen"), o("CreamInvite") != 1) + '</div><h3>Discord</h3><div class="list">' +
+      (D.linked ? "" : row(label("No webhook link yet", "Add it on the While away page"))) + row(tog("CreamSayRun") + label("Training starts and stops"), o("CreamSayRun") != 1) + row(tog("CreamSayFood") + label("Food eaten or gone"), o("CreamSayFood") != 1) +
+      row(tog("CreamSayHit") + label("Someone attacks me"), o("CreamSayHit") != 1) + row(tog("CreamSayGone") + label("Roblox closed or disconnected"), o("CreamSayGone") != 1) +
+      row(tog("CreamReport") + label("Progress message", "One message with a picture that is updated every") + num("CreamReportMin", 5) + '<span class="unit">min</span>', o("CreamReport") != 1) + '</div><h3>Save a replay</h3><div class="list">' +
+      row(tog("CreamRecord") + label("Record with this macro", "Keeps the last 15 seconds, without sound. Off = your own recorder"), o("CreamRecord") != 1) +
+      row(label("Save", o("CreamRecord") == 1 ? "" : "Presses the replay key of your own recorder") + pick("CreamReplay", ["Never", "Attack", "Low HP", "Stop"])) + (o("CreamRecord") == 1 ? row(label("Save one now", "While it trains") + keyBtn("CreamClip", keyOf("CreamClip"))) + row(label("Saved films", "Videos, MO Macro. Nothing is deleted by itself") + btn("creamFilms", "Open folder")) : o("CreamReplay") > 0 ? row(label("Replay key") + pick("CreamReplayMod", ["Alone", "Ctrl +", "Alt +"]) + '<span style="width:10px"></span>' + keyBtn("CreamClip", keyOf("CreamClip"))) : "") + '</div><h3>What you trained</h3><div class="list">' +
+      row(label("Today " + c.today, "Last 7 days " + c.week + " · All time " + c.all) + (c.done.length ? btn("creamZero", sure ? "Click again to clear" : "Clear") : "")) + c.done.map(function (x) { return row(label(x.name, x.text)); }).join("");
+    return h + '</div>' + note("The macro's own keys and display are off while it trains. Based on Cream's Macro (MIT licence).");
   },
   "Pictures": function () {
     var h = '<p>Your own pictures over the game. Clicks go through them.</p><div class="bar"><button class="btn ' + (D.moving ? "hot" : "") + '" data-do="move">' + icon("move",16) + (D.moving ? "Done moving" : "Move with the mouse") + '</button></div>', free = 0, some = "";
@@ -570,7 +605,7 @@ function render() {
   if (changed) {
     previous = page;
     nav.innerHTML = pages.map(function(p,i) {
-      return (i === 0 || i === 4 || i === 9 ? '<div class="division">' + section(i) + '</div>' : '') +
+      return (i === 0 || i === 4 || i === 10 ? '<div class="division">' + section(i) + '</div>' : '') +
         '<button class="' + (p == page ? "on" : "") + '" aria-current="' + (p == page ? "page" : "false") + '" data-do="page" data-id="' + p + '">' + icon(p) + p + '</button>';
     }).join("");
     document.getElementById("headline").innerHTML = '<small>MO Macro<i></i> ' + section(pages.indexOf(page)) + '</small><h2>' + page + '</h2>';
@@ -620,6 +655,7 @@ document.onclick = function (e) {
   else if (what == "macroRec" && !wasRec && D.macros[id - 1].steps.length) { recSure = true; render(); }
   else if (what == "macroDel" && !was) { sure = true; render(); }
   else if (what == "macroDel") { mac = 0; call(what, id); }
+  else if (what == "creamZero" && !was) { sure = true; render(); }
   else if (what == "swapNow" && !was) { sure = true; render(); }
   else if (what == "undo" && !wasUndo) { sureUndo = true; render(); }
   else if (what == "profDel" && wasProf != id) { sureProf = id; render(); }
