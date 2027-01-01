@@ -568,7 +568,7 @@ class Settings {
         if !this.hwnd
             this.Make()
         this.Push()
-        Gui MoMenu:Show, w780 h620, Super Special Anvers MO Macro
+        Gui MoMenu:Show, w960 h660, Super Special Anvers MO Macro
         this.Push()      ; again, now that it is visible: the Screen check page starts then
     }
     Close() {
@@ -586,7 +586,7 @@ class Settings {
         Gui MoMenu:New, -DPIScale +Hwndhwnd +LabelMoMenu -MaximizeBox, Super Special Anvers MO Macro
         Gui MoMenu:Margin, 0, 0
         Gui MoMenu:Color, 121418
-        Gui MoMenu:Add, ActiveX, x0 y0 w780 h620 vMenuPage, Shell.Explorer
+        Gui MoMenu:Add, ActiveX, x0 y0 w960 h660 vMenuPage, Shell.Explorer
         this.hwnd := hwnd
         DllCall("dwmapi\DwmSetWindowAttribute", "ptr", hwnd, "uint", 20, "int*", 1, "uint", 4)     ; dark title bar
         MenuPage.Silent := true

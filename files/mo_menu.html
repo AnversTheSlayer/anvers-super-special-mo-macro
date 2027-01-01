@@ -2,147 +2,161 @@
 <html><head><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta charset="utf-8">
 <style>
 * { box-sizing:border-box; -ms-user-select:none }
-html,body { margin:0; height:100%; overflow:hidden; background:#101217; color:#f6f4ee; font:14px/1.38 "Segoe UI",sans-serif; cursor:default }
+html,body { margin:0; height:100%; overflow:hidden; background:#0d0e12; color:#f3f4f6; font:14px/20px "Segoe UI",sans-serif; cursor:default }
 button,input { font:inherit; color:inherit; outline:0; margin:0 }
-button { padding:0; border:0; background:transparent; cursor:pointer; transition:background-color .13s,border-color .13s,color .13s,box-shadow .13s }
-button:active { transform:translateY(1px) }
-button:disabled { cursor:default; transform:none }
-.keys button:focus { outline:2px solid #fff9eb; outline-offset:-2px }
+button { padding:0; border:0; background:transparent; cursor:pointer; transition:background-color .16s,border-color .16s,color .16s,opacity .16s }
+button:active { opacity:.72 }
+button:disabled { cursor:default; opacity:1 }
+.keys button:focus { outline:2px solid #fff; outline-offset:2px }
 input { -ms-user-select:text }
 input::-ms-clear { display:none }
 svg { vertical-align:middle; pointer-events:none }
-.icon { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round; margin:-3px 9px 0 0 }
+b { font-weight:600 }
+.icon { fill:none; stroke:currentColor; stroke-width:1.7; stroke-linejoin:round; stroke-linecap:round; margin:-2px 8px 0 0 }
 #fx { position:absolute; left:0; top:0; pointer-events:none }
-#side { position:absolute; top:0; bottom:0; left:0; width:178px; background:#0b0d11; border-right:1px solid #2a2d33 }
-h1 { height:88px; margin:0 14px; padding:21px 0 0 51px; border-bottom:1px solid #292c31; text-transform:uppercase; position:relative }
-h1 svg { position:absolute; left:0; top:21px }
-h1 small { display:block; color:#c7c9cf; font:700 10px/13px Bahnschrift,"Segoe UI"; letter-spacing:1.2px }
-h1 span,h2 { display:inline-block; transform:skewX(-10deg); font:normal 29px/32px Impact,"Arial Black",sans-serif; letter-spacing:1px }
-#nav { padding:1px 10px }
-.division { font:700 11px/14px Bahnschrift,"Segoe UI"; color:#9097a5; letter-spacing:1.7px; margin:10px 0 4px 12px; text-transform:uppercase }
-#nav button { display:block; width:100%; height:25px; padding:0 10px 0 12px; margin:0; text-align:left; color:#bdc3cc; font-weight:500; border-radius:3px; position:relative }
-#nav button:hover { background:#20242b; color:white }
-#nav .on { font-weight:700 }
-#nav .on:after { content:""; position:absolute; width:4px; height:13px; top:6px; right:14px; background:currentColor; box-shadow:6px 0 currentColor; transform:skewX(-21deg); opacity:.4 }
-#saved { position:absolute; bottom:0; left:14px; right:14px; height:58px; padding:9px 0 0 42px; border-top:1px solid #292c31; line-height:18px }
-#saved .icon { position:absolute; top:14px; left:2px; padding:5px; background:#21242b; border-radius:3px }
-#saved b { display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; font-weight:600 }
-#saved small { display:block; font-size:11px; color:#abb1bc }
-#poster { position:absolute; top:0; left:178px; right:0; height:94px; overflow:hidden; border-bottom:1px solid #35383d; background:linear-gradient(108deg,#191c22 0%,#12151b 54%,#0d1015 100%) }
-#print { position:absolute; right:0; top:-1px }
-#headline { position:absolute; left:22px; top:19px }
-#headline small { display:block; font:700 11px/14px Bahnschrift,"Segoe UI"; letter-spacing:1.75px; color:#c2c6ce; text-transform:uppercase }
-#headline i { margin:0 9px; display:inline-block; width:3px; height:10px; transform:skewX(-25deg); box-shadow:5px 0 currentColor; background:currentColor }
-h2 { margin:5px 0 0; font-size:36px; line-height:40px; text-transform:uppercase; letter-spacing:1.3px; color:#fff9eb }
-#main { position:absolute; top:94px; bottom:0; left:178px; right:0; padding:17px 22px 0; overflow-y:auto; overflow-x:hidden; -ms-overflow-style:none }
-#rail { position:absolute; right:2px; top:99px; bottom:5px; width:12px; display:none; background:#181c22; cursor:pointer; border-radius:3px }
-#thumb { position:absolute; left:3px; width:6px; background:#515963; border-radius:2px }
-#rail:hover #thumb { background:#acb3bd }
-@keyframes arrive { from { transform:translateX(-6px); opacity:.55 } to { transform:translateX(0); opacity:1 } }
-@keyframes expand { from { transform:translateY(-5px); opacity:.7 } to { transform:translateY(0); opacity:1 } }
-#headline h2,.unfold .more { animation:expand .14s ease-out }
-.content { animation:arrive .14s ease-out }
-h3 { display:block; position:relative; margin:19px 0 8px; color:#e4e4e3; font:700 14px/18px Bahnschrift,"Segoe UI"; letter-spacing:1.05px; text-transform:uppercase }
-h3:first-child { margin-top:0 }
-h3:before { content:""; display:inline-block; width:4px; height:12px; transform:skewX(-19deg); margin:0 12px 0 2px; vertical-align:-1px; box-shadow:5px 0 currentColor; background:currentColor }
-p { color:#bec4cf; margin:0 0 13px; font-size:13px; line-height:19px }
-p:last-child { margin-bottom:0 }
-.note,.said { padding:10px 12px; border-left:3px solid #616872; background:#191d23; color:#c9cfd8 }
-.note .icon { float:left; margin:1px 10px 0 0 }
+#glow { position:absolute; left:0; right:0; top:0; height:300px; pointer-events:none }
+/* Top: brand, the three groups, profile. Below: the pages of the group. */
+#top { position:absolute; left:0; right:0; top:0; height:68px }
+h1 { position:absolute; left:28px; top:17px; margin:0; font:600 15px/34px "Segoe UI Semibold","Segoe UI"; white-space:nowrap }
+h1 svg { margin:-3px 11px 0 0 }
+#groups { position:absolute; left:50%; top:15px; width:312px; margin-left:-156px; height:38px; padding:3px; border-radius:19px; background:rgba(255,255,255,.055) }
+#groups button { float:left; width:102px; height:32px; border-radius:16px; color:#9aa1ad; font-weight:600; font-size:13px }
+#groups button:hover { color:#fff }
+#groups .on { background:rgba(255,255,255,.12); color:#fff }
+#saved { position:absolute; right:28px; top:14px }
+#saved button { height:40px; max-width:220px; padding:0 14px 0 8px; border-radius:20px; text-align:left; white-space:nowrap }
+#saved button:hover { background:rgba(255,255,255,.06) }
+#saved .icon { float:left; margin:8px 9px 0 4px }
+#saved b { display:block; max-width:150px; overflow:hidden; text-overflow:ellipsis; font-size:13px; line-height:17px; padding-top:4px }
+#saved small { display:block; font-size:11.5px; line-height:14px; color:#9097a3 }
+#tabs { position:absolute; left:0; right:0; top:68px; height:46px; border-bottom:1px solid rgba(255,255,255,.07) }
+#nav { position:absolute; left:16px; top:0; white-space:nowrap }
+#nav button { height:45px; padding:0 14px 0 12px; color:#9aa1ad; font-weight:600; font-size:13.5px; transition:color .16s }
+#nav button:hover { color:#fff }
+#nav .on { color:#fff }
+#line { position:absolute; bottom:-1px; left:0; width:0; height:2px; border-radius:2px; transition:left .24s cubic-bezier(.3,.8,.3,1),width .24s cubic-bezier(.3,.8,.3,1) }
+#main { position:absolute; top:115px; bottom:0; left:0; right:0; padding:22px 28px 0; overflow-y:auto; overflow-x:hidden; -ms-overflow-style:none }
+#main > div { padding-bottom:26px }
+#rail { position:absolute; right:6px; top:123px; bottom:8px; width:10px; display:none; cursor:pointer }
+#thumb { position:absolute; left:3px; width:5px; background:rgba(255,255,255,.17); border-radius:3px }
+#rail:hover #thumb { background:rgba(255,255,255,.4) }
+@keyframes rise { from { transform:translateY(8px); opacity:0 } to { transform:translateY(0); opacity:1 } }
+.content .block { animation:rise .26s cubic-bezier(.2,.8,.3,1) both }
+.content .block + .block { animation-delay:.04s }
+.content .col + .col .block { animation-delay:.07s }
+.unfold .more { animation:rise .2s ease-out }
+/* Cards, in two columns where they fit */
+.block { margin-bottom:22px }
+.block:last-child { margin-bottom:0 }
+.cols { margin-bottom:22px }
+.cols:after { content:""; display:block; clear:both }
+.cols:last-child { margin-bottom:0 }
+.col { float:left; width:444px }
+.col + .col { float:right }
+h3 { margin:0 0 9px 2px; font:600 14px/20px "Segoe UI Semibold","Segoe UI"; color:#fff }
+p { margin:0; color:#a3aab6; font-size:13.5px; line-height:20px }
+p b { color:#e8eaee }
+.block > p:first-child { max-width:800px }
+h3 + p { margin:0 0 9px 2px; font-size:12.5px }
+.note { margin:0 !important; max-width:none !important; padding:0 2px; font-size:12.5px; line-height:19px; color:#9097a3 }
+.note .icon { float:left; margin:1px 9px 0 0 }
 .note span { display:block; overflow:hidden }
-.said { color:#f2f0ea; word-wrap:break-word }
-.list { background:#1b1f26; border:1px solid #31363e; border-radius:5px }
-.row { display:-ms-flexbox; display:flex; -ms-flex-align:center; align-items:center; padding:7px 13px; transition:background-color .13s }
-.row,.rule,.more { border-top:1px solid #30353c }
-.row:first-child,.rule:first-child { border-top:0 }
+.said { padding:12px 16px; border-radius:12px; color:#f3f4f6; word-wrap:break-word; max-width:none !important }
+.list { background:#17191f; border-radius:14px; overflow:hidden }
+.row { display:-ms-flexbox; display:flex; -ms-flex-align:center; align-items:center; padding:8px 16px; min-height:52px }
+.row:before { content:""; height:36px }
+.row,.rule,.more { border-top:1px solid rgba(255,255,255,.055) }
+.list > :first-child { border-top:0 }
+.name { -ms-flex:1 1 0px; flex:1 1 0px; min-width:0; padding-right:12px; font-weight:600; font-size:13.5px; line-height:19px; word-wrap:break-word }
+.name small { display:block; font-weight:400; font-size:12px; line-height:16px; color:#9097a3 }
+.off .name { color:#c3c8d0 }
+.bind { color:#d9dce2; font-weight:600; margin-right:6px }
+.bind:after { content:"\00B7"; margin-left:6px; color:#737a86 }
 .row .name + .preview { -ms-flex-negative:0; flex-shrink:0 }
-.row:before { content:""; height:32px }
-.row:hover,.rule:hover { background-color:rgba(170,185,211,.045) }
-.name { -ms-flex:1 1 0px; flex:1 1 0px; padding-right:10px; font-weight:600; min-width:0; word-wrap:break-word }
-.name small { display:block; color:#a6aebb; font-size:12px; line-height:17px; font-weight:400 }
-.off .name { color:#bec3cc }
-.bind { display:inline-block; color:#dedfdf; font-weight:600; margin-right:6px }
-.bind:after { content:""; display:inline-block; width:1px; height:10px; margin-left:7px; background:#59606a; vertical-align:-1px }
-.tog { position:relative; width:36px; height:20px; margin:0 15px 0 1px; border-radius:3px; transform:skewX(-12deg); background:#3a414c; -ms-flex-negative:0; flex-shrink:0 }
-.tog:after { content:""; position:absolute; left:3px; top:3px; width:13px; height:14px; border-radius:2px; background:#bec4ce; transition:left .14s }
-.tog.on:after { left:20px }
-.tog:hover { box-shadow:0 0 0 2px #888e98 }
-.tog:active { transform:skewX(-12deg) scale(.94) }
-.seg,.num,.txt,.key,.btn,.theme,.sw { display:inline-block; vertical-align:middle; background:#101319; border:1px solid #3a414d; border-radius:4px; white-space:nowrap; height:32px }
-.seg { padding:2px }
-.seg button { height:26px; padding:0 12px; color:#adb6c4; font-size:13px; border-radius:2px; font-weight:600; vertical-align:top }
-.seg button.on { color:#fff9f0; background:#39414d }
-.seg button:hover,.num button:hover,.key:hover,.btn:hover,.theme:hover { background-color:#383f4a; color:#fff; border-color:#6f7886 }
-.seg button.on:hover { background-color:#49525e }
-.num { margin-left:12px; overflow:hidden }
-.num button { width:28px; height:30px; vertical-align:top; color:#c0c7d0; font:16px "Segoe UI" }
-.num input { padding:5px 0 0; width:46px; height:30px; background:none; border:0; font:600 14px Bahnschrift,"Segoe UI"; text-align:center; vertical-align:top }
-.txt { padding:0 9px; width:130px }
-.txt:hover,.num:hover { border-color:#626c7b }
-.txt:focus,.num.foc { background:#080b10 }
-.txt:-ms-input-placeholder { color:#a4abba }
-.unit,.game,.hint { font-size:12px; color:#aeb5c0 }
-.unit { width:22px; margin-left:7px }
-.game { width:105px }
+/* Controls */
+.tog { position:relative; width:38px; height:22px; margin:0 14px 0 0; border-radius:11px; background:#343841; -ms-flex-negative:0; flex-shrink:0; vertical-align:middle }
+.tog:after { content:""; position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:8px; background:#c6cbd4 }
+.tog.on:after { left:19px }
+.tog:hover { background:#434853 }
+@keyframes slideOn { from { left:3px } to { left:19px } }
+@keyframes slideOff { from { left:19px } to { left:3px } }
+.tog.changed:after { animation:slideOff .18s cubic-bezier(.3,.8,.3,1) }
+.tog.changed.on:after { animation:slideOn .18s cubic-bezier(.3,.8,.3,1) }
+.seg,.num,.txt,.key,.btn,.theme,.sw { display:inline-block; vertical-align:middle; height:34px; border-radius:9px; white-space:nowrap; border:0; -ms-flex-negative:0; flex-shrink:0 }
+.seg { padding:3px; background:#0e1014 }
+.seg button { height:28px; padding:0 12px; border-radius:7px; color:#9aa1ad; font-size:12.5px; font-weight:600; vertical-align:top }
+.seg button:hover { color:#fff }
+.seg button.on { background:#2d313a; color:#fff }
+.num { margin-left:12px; background:#0e1014; overflow:hidden }
+.num button { width:28px; height:34px; color:#9aa1ad; font-size:16px; vertical-align:top }
+.num button:hover { color:#fff; background:#23262e }
+.num input { width:46px; height:34px; padding:0; border:0; background:none; font-weight:600; font-size:13.5px; text-align:center; vertical-align:top }
+.txt { width:130px; padding:0 11px; background:#0e1014; border:1px solid transparent; font-size:13px }
+.txt:hover { border-color:rgba(255,255,255,.14) }
+.txt:-ms-input-placeholder { color:#7f8793 }
+.unit,.game,.hint { font-size:12px; color:#9097a3 }
+.unit { width:24px; margin-left:8px }
+.game { width:106px }
 .hint { margin-left:10px }
-.btn.current:hover { background:#1d342d }
-.btn.current { background:#141a1e; border-color:#426c58; color:#89eab3 }
-.key,.btn,.theme { height:32px; padding:0 13px; background:#282e38; min-width:90px; font-size:13px; font-weight:600; border-color:#424956 }
+.btn,.key { padding:0 14px; min-width:84px; font-size:13px; font-weight:600; background:#292d35 }
+.btn:hover { background:#373c47 }
 .btn .icon { margin-right:7px }
-.btn.hot:hover,.key.wait:hover,#nav button.on:hover { box-shadow:inset 0 0 0 24px rgba(255,255,255,.16) }
-.key { background:#12161c; border-bottom-width:3px; min-width:100px; color:#f6f3eb; padding:0 8px }
-.key.none:hover { color:white; border-color:#8791a0 }
-.key.none { color:#acaeba; border:1px dashed #57606f }
-.btn.small { min-width:0; margin-left:6px; color:#d5d9e0; padding:0 10px }
-.btn.danger:hover { color:#ffe1d7; border-color:#de755f; background:#522d29 }
-.sw { width:42px; height:24px; margin-left:8px; border:2px solid #13161b; box-shadow:0 0 0 1px #50555f }
-.sw:hover { box-shadow:0 0 0 2px #d5d9df }
-.more { padding:14px 12px 8px 66px; background:#15191f }
-.f { display:inline-block; width:50%; height:40px; line-height:32px; vertical-align:top }
-.f label { display:inline-block; width:92px; color:#bec5ce; font-size:13px }
+.btn.small { min-width:0; margin-left:8px }
+.btn.hot:hover,.key.wait:hover { opacity:.86 }
+.btn.current,.btn.current:hover { background:rgba(104,222,160,.13); color:#7fe3b0 }
+.btn.danger:hover { background:#4a2629; color:#ffc9c4 }
+.key { min-width:96px; background:#0e1014; border:1px solid rgba(255,255,255,.13) }
+.key:hover { border-color:rgba(255,255,255,.36) }
+.key.none { color:#7f8793; font-weight:400; border-color:rgba(255,255,255,.08) }
+.sw { width:24px; height:24px; margin-left:12px; border-radius:12px; box-shadow:0 0 0 1px rgba(255,255,255,.22) }
+.sw:hover { box-shadow:0 0 0 2px rgba(255,255,255,.55) }
+.dig { min-width:0; width:28px; height:32px; margin-left:4px; padding:0; border-radius:8px; color:#9aa1ad }
+.dig:disabled { background:transparent; box-shadow:inset 0 0 0 1px rgba(255,255,255,.1); color:#737a86 }
+.more { padding:14px 16px 8px 68px; background:#121419 }
+.f { display:inline-block; width:50%; height:44px; line-height:34px; vertical-align:top }
+.f label { display:inline-block; width:112px; color:#a3aab6; font-size:13px }
 .f .num,.f .sw { margin-left:0 }
-.f .tog { vertical-align:middle }
-.line { position:relative; min-height:32px; margin-bottom:8px; line-height:32px }
-.adds { margin:14px 0 0 }
-.adds .btn { min-width:0; margin-right:8px; padding:0 10px }
-.no { display:inline-block; width:24px; font:13px Bahnschrift,"Segoe UI"; color:#a9b0bc }
-.act { display:inline-block; width:92px }
-.rule { padding:13px }
-.mid { vertical-align:middle }
-.rule .act { width:64px; padding:0 }
-.end { position:absolute; right:0; top:0 }
+.line { position:relative; min-height:34px; margin-bottom:10px; line-height:34px }
+.adds .btn { min-width:0; margin-right:8px }
 .adds .end .btn { margin-right:0 }
-.news { margin-top:8px; color:#b3bbc6; font-size:13px }
-.news span { display:inline-block; min-width:74px; color:#f6f4ee; font-weight:600 }
-.dot { width:9px; height:9px; margin-right:12px; border-radius:50%; background:#ff7467 }
+.no { display:inline-block; width:26px; font-size:12px; color:#7f8793 }
+.act { display:inline-block; width:100px }
+.rule { padding:16px }
+.rule .act { width:64px; padding:0 }
+.mid { vertical-align:middle }
+.end { position:absolute; right:0; top:0 }
+.dot { width:8px; height:8px; margin-right:12px; border-radius:50%; background:#ff7467 }
 .dot.waiting { background:#ffd177 }
 .dot.good { background:#73e1ac }
-.slot { display:inline-block; width:48px; margin:0 4px 6px 0; padding:5px 0; text-align:center; font:12px Bahnschrift,"Segoe UI"; background:#0d1016; border-bottom:2px solid; border-radius:3px }
-.slot b { display:block; font-size:15px; color:#f5f5f0 }
-.slot.good { color:#73e1ac }
-.bar { margin-bottom:13px; font-size:13px; color:#b9c1cd }
-.bar .btn { margin-right:10px }
-.dig { width:31px; min-width:0; height:33px; margin-left:5px; padding:4px 0 0; font:600 14px Bahnschrift,"Segoe UI" }
-.dig:disabled { color:#a4abba; background:#181b21; border:1px dashed #4d5360 }
-.theme { position:relative; width:32%; margin:0 2% 8px 0; text-align:left; height:36px; padding-left:41px; background:#20252d }
-.theme:nth-child(3n) { margin-right:0 }
-.theme i { position:absolute; left:12px; top:8px; width:19px; height:18px; transform:skewX(-14deg); border-radius:2px }
-.theme .icon { position:absolute; right:8px; top:9px; margin:0; stroke-width:3 }
-.theme.on { background:#11141a }
-.guide { padding:15px 18px; border-radius:5px; background:#191d23; border:1px solid #31363e }
-.empty { border:1px dashed #484f5b; border-radius:4px; padding:22px; font-weight:600; text-align:center; color:#c6ccd5; background:#15191e }
-.empty .icon { margin-right:12px }
-.topline { font:600 11px/16px Bahnschrift,"Segoe UI"; color:#a6aebb; letter-spacing:1px; text-transform:uppercase; padding:0 0 6px 0 }
+.slot { display:inline-block; width:56px; margin:0 6px 6px 0; padding:7px 0; text-align:center; font-size:12px; line-height:16px; background:#0e1014; border-radius:9px }
+.slot b { display:block; font-size:14px; color:#f3f4f6 }
+.slot.good { color:#73e1ac !important }
+.news { margin-top:8px; color:#a3aab6; font-size:13px }
+.news span { display:inline-block; min-width:74px; color:#f3f4f6; font-weight:600 }
+.bar { margin-bottom:14px; font-size:13px }
+.bar .btn { margin-right:12px }
+.themes { margin:0 -4px 8px }
+.theme { position:relative; width:33.33%; height:44px; padding:0 0 0 42px; text-align:left; font-size:13px; font-weight:600; background:transparent; border-radius:10px }
+.theme:hover { background:rgba(255,255,255,.05) }
+.theme i { position:absolute; left:12px; top:13px; width:18px; height:18px; border-radius:9px }
+.theme .icon { position:absolute; right:10px; top:14px; margin:0; stroke-width:2.6 }
+.theme.on { background:rgba(255,255,255,.08) }
+.guide { padding:20px; border-radius:14px; background:#17191f }
+.empty { padding:52px 20px 20px; border-radius:14px 14px 0 0; text-align:center; font:600 16px/24px "Segoe UI Semibold","Segoe UI"; background:#17191f }
+.empty .icon { display:block; margin:0 auto 14px; padding:13px; width:52px; height:52px; border-radius:26px; background:rgba(255,255,255,.05) }
+.empty + div { margin:0 !important; padding:0 20px 48px; border-radius:0 0 14px 14px; text-align:center; background:#17191f }
+.empty + div .hint { display:block; margin:14px 0 0 }
+.topline { font-size:12px; line-height:16px; color:#9097a3; padding:0 0 8px }
 .topline span { display:inline-block }
-.topline span:first-child { width:276px; padding-left:14px }
-.topline span + span { width:135px }
-.tag { display:inline-block; margin:0 0 0 6px; padding:2px 5px; color:#ced4dd; background:#11151b; border-radius:2px; font:12px/15px Bahnschrift,"Segoe UI"; vertical-align:middle }
-.thumb { display:inline-block; width:100px; padding:4px; text-align:center; background:#101318; border:1px solid #39404b; border-radius:3px }
+.topline span:first-child { width:619px; padding-left:16px }
+.topline span + span { width:134px }
+.tag { display:inline-block; margin-left:5px; padding:3px 7px; border-radius:6px; font-size:12px; line-height:16px; color:#d9dce2; background:#0e1014; vertical-align:middle }
+.sequence { margin-right:16px; overflow:hidden; white-space:nowrap; max-width:220px }
+.thumb { display:inline-block; width:100px; padding:4px; text-align:center; background:#0e1014; border-radius:9px }
 .thumb img { max-width:90px; max-height:48px; vertical-align:middle }
-.sequence { margin-right:16px; overflow:hidden; white-space:nowrap; max-width:138px }
-.sequence .tag:first-child { margin:0 }
-.crest { margin-right:13px; display:inline-block; padding:7px; background:#11141b; border-radius:3px }
+.crest { margin-right:12px }
 .crest .icon { margin:0 }
+/* How the display looks in the game: same as there */
 .preview { width:129px; height:20px; display:inline-block; font:600 12px/24px Bahnschrift,"Segoe UI"; position:relative; padding:0 6px; margin-right:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:1px 1px 1px #05070a }
 .preview strong { position:absolute; right:6px; top:0; font-weight:600 }
 .preview em { display:block; width:100%; overflow:hidden; font-style:normal; text-overflow:ellipsis }
@@ -152,103 +166,35 @@ p:last-child { margin-bottom:0 }
 .preview .meter { position:absolute; left:29px; right:39px; height:8px; top:6px; background:rgba(255,255,255,.18) }
 .preview .meter b { display:block; height:100% }
 .preview .meter:after { content:""; position:absolute; top:0; bottom:0; left:0; right:0; background:repeating-linear-gradient(106deg,transparent,transparent 8px,rgba(0,0,0,.48) 8px,rgba(0,0,0,.48) 9px) }
-.samples { text-align:center; padding:12px 0; margin-bottom:12px; background:#242931; border:1px solid #353b46; border-radius:4px }
-.samples .preview { width:155px; text-align:left; vertical-align:middle; margin:0 5px }
-.single { margin-right:66px }
-.warningExample { float:right; margin:-3px 0 0; width:auto; max-width:310px; text-transform:none; letter-spacing:0; padding-right:9px }
-.skills .row { padding-top:4px; padding-bottom:4px }
-.skills h3 { margin:12px 0 6px }
-.skills .note { margin-top:9px !important; padding:7px 12px }
-#main > div { padding-bottom:19px }
-#main.compact { padding-top:14px }
-#main.compact > div { padding-bottom:12px }
-.effects { display:-ms-flexbox; display:flex }
-.effects .row { border:0; padding:10px 14px }
-.effects .row + .row { border-left:1px solid #30353c }
-.effects .row:first-child { width:24% }
-.effects .row:first-child + .row { width:35% }
-.effects .row:last-child { width:41% }
-.effects .name { padding-right:0 }
-.effects .tog { margin-right:12px }
-.effects .name small { font-size:11px }
-.more .line .seg button { line-height:26px }
-.rule .seg button { line-height:26px }
-.rule .line .name { vertical-align:middle }
-@keyframes slideOn { from { left:3px } to { left:20px } }
-@keyframes slideOff { from { left:20px } to { left:3px } }
-.tog.changed:after { animation:slideOff .14s ease-out }
-.tog.changed.on:after { animation:slideOn .14s ease-out }
+.samples { text-align:center; padding:22px 0; margin-bottom:14px; background:#121419; border-radius:14px }
+.samples .preview { width:190px; text-align:left; vertical-align:middle; margin:0 8px }
+.single { margin-right:52px }
+.warningExample { float:right; margin:0; width:auto; max-width:310px }
+/* Pages with one wide card */
+.plain > p { margin-bottom:18px }
+.plain > .note { margin:18px 0 0 !important }
+.plain h3 { margin-top:24px }
+.stack { display:block; padding-top:12px; padding-bottom:14px }
+.stack:before { display:none }
+.stack .dig { width:34px; margin:10px 6px 0 0 }
+.seg button { line-height:28px }
+.num button,.num input,.btn,.key { line-height:20px }
+.list > .more:first-child { padding-left:16px !important; padding-bottom:14px }
+.list > .more:first-child > .btn { margin-bottom:6px !important }
 </style><style id="theme"></style></head>
 <body oncontextmenu="return false">
-<div id="side">
-  <h1><svg viewBox="0 0 48 44" width="46" height="42" aria-hidden="true" focusable="false">
+<div id="glow"></div>
+<div id="top">
+  <h1><svg viewBox="0 0 48 44" width="30" height="28" aria-hidden="true" focusable="false">
     <path class="pigment" d="M1 40 27 3h11l8 37H35l-5-26-17 26z"/>
-    <path fill="#fff8ea" d="m17 40 11-16 2 9h-3l-5 7zM2 28 13 12h5L7 28z"/>
-  </svg><small>Super Special</small><span>Anvers</span></h1>
-  <div id="nav" role="navigation" aria-label="Settings"></div>
+  </svg>Super Special Anvers</h1>
+  <div id="groups" role="navigation" aria-label="Groups"></div>
   <div id="saved"></div>
 </div>
-<div id="poster">
-  <svg id="print" width="322" height="100" viewBox="0 0 322 100" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <pattern id="grain" patternUnits="userSpaceOnUse" x="0" y="0" width="6" height="6">
-        <path d="M0 0h2v2H0zM3 3h2v2H3z" fill="#101319" opacity=".45"/>
-      </pattern>
-      <pattern id="screen" patternUnits="userSpaceOnUse" width="4" height="4">
-        <circle cx="2" cy="2" r="1.1" fill="#101319" />
-      </pattern>
-    </defs>
-    <!-- Screen-printed sun and dry brush marks behind the guard. -->
-    <g class="pigment">
-      <circle cx="183" cy="88" r="81"/>
-      <path d="m3 86 83-28-22 4 68-23 21 46L0 100l55-19-30 4 49-15zM56 50l88-31-10 11-49 14 13-7zM28 65l74-27-16 8zM209 39 309 5l-64 29 76-17-28 12 51-12v64L210 95zM267 20l32-15-7 6z"/>
-      <path d="m10 70 34-13-28 12zM71 22l43-11-44 15zM11 99l79-25-9 10zM97 28l9-4-8 6z"/>
-    </g>
-    <circle cx="183" cy="88" r="81" fill="url(#grain)" />
-    <path fill="#0d1015" d="M0 92 97 64 54 80l15-1-38 16 87-23-4 26-40 3H0zM61 60l72-23-38 15zM246 60l90-35-69 32 79-20-64 25 47-8v55h-93zM285 39l42-21-17 12zM125 18l28-7-16 6z"/>
-    <path fill="#efe9dc" d="m53 71 34-11-19 8zM272 51l50-18-28 13zM112 22l16-6-6 4z"/>
-    <!-- Neck, vest and rear shoulder -->
-    <path fill="#0a0c11" d="m166 51 55-27 12 17 15 4 24 6 24 18 15 23 14 11H100l35-29z"/>
-    <path fill="#e2dbcc" d="m218 31 11 12 14 4-15 7-19 18-6-13-17 19 2-20zM218 99l7-24 16-16 15-6 15 4 14 9 12 14-7-5 12 20 8 5z"/>
-    <path fill="#76736e" d="m225 100 13-24 20-15 9-2-9 7 12-5 14 9-13-3 7 6-19-2-8 7 14-4-14 9 25-6-25 15 23 2 4 6zM210 55l9-16 5 4-5 1 6 3-13 14z"/>
-    <path fill="url(#screen)" d="m212 100 39-38 15-3-22 21 28-3-23 16 29 7z"/>
-    <path fill="#080b10" d="m209 100 16-31 24-15 13 1-18 7-12 12 17-9-15 14-3 10 18-14-12 16 32-9-27 13 17-1 7 6zM279 68l13 11 10 21h-9l-12-15 11 8z"/>
-    <path class="pigment" d="m231 43 34 5 16 9-25-5-13 1zM286 63l10 7 24 30h-8zM210 89l12-23 17-11-14 14z"/>
-    <!-- Face turned toward the lead hand -->
-    <path fill="#090b10" d="m150 25 56-17 16 24-12 19-13 11-16 15-18 9-11-13 1-6-7-7 7-10-3-7z"/>
-    <path fill="#f4eede" d="m155 30 37-10 14 18-7 12-11 5-11 16-12 10-6-6 6-6-10 2 2-5-6-5 7-11-4-6z"/>
-    <path fill="#89847b" d="m155 30 35-10 8 15-15 11-9 13-11 4 4-6-3-5 5-6-10 4-4-5zM171 69l12-17 5-1-10 19-14 11z"/>
-    <path fill="url(#screen)" opacity=".65" d="m171 57 14-13 3 1-16 18 5-12z"/>
-    <path fill="#0a0c11" d="m154 44 10 4 17-12-9 13-9 4-5-7 2 9-7 5 8 1-5 2-7-2 7-11zM156 68l14-4-7 4zM160 71l6-2-4 3zM177 54l-4 8 8-10zM165 58l6-6-5 7zM186 52l9-17 5 7-3 9-6 3-6 8z"/>
-    <path fill="#fff" d="m159 50 15-6-5 7-8 3z"/>
-    <path fill="#090b10" d="m162 49 3-1v4h-3z"/>
-    <path fill="#ece6da" d="m196 42 9-7 4 3-4 10-8 4 6-7 1-5z"/>
-    <path class="pigment" d="m154 43 5 8-7 9 2-4-3 2 4-8zM177 56l-6 8 3-6zM202 49l5-9-1 7z"/>
-    <!-- Wind-swept hair, ink with broken highlights -->
-    <path fill="#080a0e" d="m137 52 8-16-16 7 14-15-19 4 18-12-11-1 23-9-12-6 21 1-2-10h42l15 13-1-9 9 13 14-3-13 11 12 4-13 4 6 12-12-6 2 12-11-7-5-7-11 11-3-9-11 16 3-16-15 11 4-8-21 10 5-9z"/>
-    <path fill="#55575b" d="m143 27 17-13-4 6 21-11-18 14 3-5zM177 33l12-17-2 8 13-10-12 16 1-5zM197 5l12 4 9 12-9-7 2 6zM158 39l8-10 14-5z"/>
-    <path fill="#f3edde" d="m142 23 16-9-6 5zM154 11l16-6-9 6zM172 16l10-7-5 6zM193 6l11 2 2 3zM165 33l6-5-1 3zM208 23l9 4-5-5z"/>
-    <path class="pigment" d="m129 32 18-12-6 8zM134 16l24-7-14 6zM165 1l15 2-12 2zM216 6l11 8-5 3zM218 23l15 2-12 3z"/>
-    <!-- Lead fist and taped wrist -->
-    <path fill="#090b10" d="m53 102 16-24 1-12 15-21 16-10 15 2 13 9 4 11 10 7 1 13-9 12-15 5-2 8z"/>
-    <path fill="#f3edde" d="m64 100 12-21-1-12 13-19 14-9 12 2 12 8 4 13 8 4 2 9-7 9-16 5-5 11z"/>
-    <path fill="#86837d" d="m72 99 10-19-1-11 12-19 11-8-5 14 7-2 5-10 5 3-2 10 9-6 5 13-14 2-3 7-17-1 10 7 15 2 16-8-6 9-15 5-6 13z"/>
-    <path fill="url(#screen)" d="m64 100 14-21 9 7-7-18 18-20-6 18 23 18-8 16z"/>
-    <path fill="#090b10" d="m76 65 15-14-8 13 8-4 10-17-5 13 6-2 8-12-5 13 4 2 8-10-3 11 10-5 2 9-11-2-18 5-14 12 4-8zM76 72l18 11 16 4-18-1-13-7zM73 87l14 6 20 5H88zM81 85l27 7-13-1zM113 66l17-5 8 7-9-3-13 3-4 8 12 2-14 1-5-6 4-8zM133 78l5-9-8 4-7-2 3 5zM92 72l13-7-8 8 8 4z"/>
-    <path class="pigment" d="m53 100 14-22 1-14 14-20 18-10-22 21-7 14 1 11-11 20zM67 96l17 4H71zM87 54l9-10-3 6z"/>
-    <!-- Near glove at chin -->
-    <path fill="#080a0e" d="m146 101 3-13 12-10 14-4 14-14 15-4 9 7 5 14-6 14-2 10z"/>
-    <path fill="#f1ebdc" d="m153 100 1-10 10-8 12-4 14-14 12-4 7 5 5 12-7 15v8z"/>
-    <path fill="#85817b" d="m163 100 7-13 15-11 11-12 10 3-5 3 9 5-6 14-1 11z"/>
-    <path fill="url(#screen)" d="m154 100 39-32 10 13-8 19z"/>
-    <path fill="#080a0e" d="m150 100 15-8-9 8zm8-10 18-6 17-15-6 10 14-9-8 12-12 5-6 10 15-11 18-6-4 4-12 5-9 11h-15l9-12zM190 100l15-13-5 11zM206 68l6 6-12 3z"/>
-    <path class="pigment" d="m154 88 16-10 8 1-17 6-7 8zM186 66l15-8 8 6-9-3z"/>
-  </svg>
-  <div id="headline"></div>
-</div>
+<div id="tabs"><div id="nav" role="navigation" aria-label="Settings"></div><div id="line"></div></div>
 <div id="main"></div>
 <div id="rail"><div id="thumb"></div></div>
-<canvas id="fx" width="780" height="620"></canvas>
+<canvas id="fx" width="960" height="660"></canvas>
 <script>
 var D = null, page = "Features", opened = "", mac = 0, modes = ["Once", "While held", "Toggle"], acts = {tap: "Press", down: "Hold down", up: "Let go", wait: "Wait", ready: "Ready skill"}, sure = false, recSure = false, sureProf = 0, sureUndo = false, main = document.getElementById("main"), nav = document.getElementById("nav");
 var pages = ["Features", "Skills", "Macros", "Rules", "Warnings", "While away", "Auto train", "Gym training", "Profiles", "Keys", "On screen", "Pictures", "Style", "Menu look", "Screen check"], fonts = ["Bahnschrift", "Segoe UI", "Arial", "Calibri", "Comic Sans MS", "Consolas", "Impact", "Tahoma", "Verdana"];
@@ -259,6 +205,7 @@ function tog(id) { return '<button class="tog ' + (o(id) == 1 ? "on" : "") + '" 
 function num(id, step) { return '<span class="num"><button data-do="step" data-id="' + id + '" data-by="-' + step + '">&#8722;</button><input data-id="' + id + '" value="' + esc(o(id)) + '"><button data-do="step" data-id="' + id + '" data-by="' + step + '">+</button></span>'; }
 function sw(id, tip) { return '<button class="sw" title="' + tip + '" aria-label="' + tip + '" style="background:#' + o(id) + '" data-do="color" data-id="' + id + '"></button>'; }
 function row(inner, off) { return '<div class="row' + (off ? " off" : "") + '">' + inner + '</div>'; }
+function stack(inner) { return '<div class="row stack">' + inner + '</div>'; }
 function label(t, note) { return '<div class="name">' + esc(t) + (note ? '<small>' + esc(note) + '</small>' : '') + '</div>'; }
 function keyOf(id) { return D.keys.filter(function (k) { return k.id == id; })[0].key; }
 function setKey() { return D.keys.filter(function (k) { return k.id == "Settings"; })[0].key || "Settings in the tray"; }
@@ -310,12 +257,12 @@ function preview(id, extraClass) {
 }
 var draw = {
   "Features": function () {
-    var h = (D.update ? '<div class="list">' + row(tog("AutoUpdate") + label("Automatic updates", "Version " + D.version + " · " + D.update) + '<button class="btn" data-do="update">Check now</button>') + '</div><br>' : "") + '<div class="topline"><span>Action</span><span>Mode</span>Interval</div><div class="list">';
+    var h = (D.update ? '<div class="list">' + row(tog("AutoUpdate") + label("Automatic updates", "Version " + D.version + " · " + D.update) + '<button class="btn" data-do="update">Check now</button>') + '</div>' : "") + '<div class="topline"><span>Action</span><span>Mode</span>Interval</div><div class="list">';
     D.features.forEach(function (x) {
       var m = o(x.id + "Mode");
       h += row(tog(x.id + "On") + '<div class="name">' + esc(x.name) + '<small>' + (x.key ? '<span class="bind">' + esc(x.key) + '</span>' : '') + esc(x.note) + '</small></div>' +
         '<span class="seg"><button class="' + (m == 0 ? "on" : "") + '" data-do="set" data-id="' + x.id + 'Mode" data-val="0">Hold</button><button class="' + (m == 1 ? "on" : "") + '" data-do="set" data-id="' + x.id + 'Mode" data-val="1">Toggle</button></span>' +
-        (x.gap ? num(x.gap, 10) + '<span class="unit">ms</span>' : '<span style="width:145px"></span>'), o(x.id + "On") != 1);
+        (x.gap ? num(x.gap, 10) + '<span class="unit">ms</span>' : '<span style="width:146px"></span>'), o(x.id + "On") != 1);
     });
     h += row(tog("RunSmooth") + label("Smooth run start", "Up arrow keeps you walking between the two W taps"), o("RunSmooth") != 1);
     h += row(tog("BlockFirst") + label("Block comes first", "While you hold block, M1, Q and macros wait"), o("BlockFirst") != 1);
@@ -337,7 +284,7 @@ var draw = {
       row(tog("SkillBack") + label("Back to your style", "Picks your style again after the skill"), o("SkillBack") != 1) +
       row(tog("SkillSkip") + label("Skip skills on cooldown", "Ignore the key and stay in your style"), o("SkillSkip") != 1) + '</div><h3>Slots</h3><div class="list">' +
       row(label("Your style is on key") + num("StyleSlot", 1) + '<span class="unit"></span>') +
-      row(label("Works for these keys", "Leave food and weights out") + "1234567890".split("").map(function (d) { return '<button class="btn dig ' + (o("SkillSlots").indexOf(d) >= 0 && d != o("StyleSlot") ? "hot" : "") + '" data-do="slot" data-id="' + d + '"' + (d == o("StyleSlot") ? " disabled" : "") + '>' + d + '</button>'; }).join("")) + '</div><h3>Timing</h3><div class="list">' +
+      stack(label("Works for these keys", "Leave food and weights out") + "1234567890".split("").map(function (d) { return '<button class="btn dig ' + (o("SkillSlots").indexOf(d) >= 0 && d != o("StyleSlot") ? "hot" : "") + '" data-do="slot" data-id="' + d + '"' + (d == o("StyleSlot") ? " disabled" : "") + '>' + d + '</button>'; }).join("")) + '</div><h3>Timing</h3><div class="list">' +
       row(label("Click after picking the slot") + num("UseMs", 10) + '<span class="unit">ms</span>') + row(label("Back to the style after the click", "Increase if the skill gets cancelled") + num("BackMs", 10) + '<span class="unit">ms</span>') + '</div>';
     return h + note("Turn off auto use in the game to avoid an extra punch. Pause the macro before typing numbers in a shop or in chat.");
   },
@@ -416,9 +363,9 @@ var draw = {
     return h + (some ? '<div class="list">' + some + '</div>' : empty("No pictures added")) + '<div style="margin-top:14px">' + (free ? '<button class="btn hot" data-do="picAdd">' + icon("add",16) + 'Add a picture</button>' : '<span class="hint" style="margin:0">That is the most you can have. Remove one first.</span>') + '</div>';
   },
   "Menu look": function () {
-    return '<h3 style="margin-top:0">Theme</h3><div>' + themes.map(function (t) { return '<button class="theme ' + (o("Accent") == t[1] ? "on" : "") + '" data-do="set" data-id="Accent" data-val="' + t[1] + '"><i style="background:#' + t[1] + '"></i>' + t[0] + (o("Accent") == t[1] ? icon("yes",16) : "") + '</button>'; }).join("") + '</div><div class="list">' +
+    return '<h3 style="margin-top:0">Theme</h3><div class="list"><div class="themes" style="margin:0;padding:6px">' + themes.map(function (t) { return '<button class="theme ' + (o("Accent") == t[1] ? "on" : "") + '" data-do="set" data-id="Accent" data-val="' + t[1] + '"><i style="background:#' + t[1] + '"></i>' + t[0] + (o("Accent") == t[1] ? icon("yes",16) : "") + '</button>'; }).join("") + '</div>' +
       row(label("Custom colour") + '<span class="hint">#' + o("Accent") + '</span>' + sw("Accent", "Colour of the menu")) + '</div><h3>Background</h3><div class="list">' +
-      row(label("Your own picture", o("MenuFile") ? "Behind the whole menu" : "None yet") + (o("MenuFile") ? '<button class="btn small" data-do="picMenuDel">Remove</button>' : "") + '<button class="btn small" data-do="picMenu">Choose</button>') + row(label("Darken it", "More makes the text easier to read") + num("MenuTint", 5) + '<span class="unit">%</span>') + '</div><h3>Effects</h3><div class="list effects">' +
+      row(label("Your own picture", o("MenuFile") ? "Behind the whole menu" : "None yet") + (o("MenuFile") ? '<button class="btn small" data-do="picMenuDel">Remove</button>' : "") + '<button class="btn small" data-do="picMenu">Choose</button>') + row(label("Darken it", "More makes the text easier to read") + num("MenuTint", 5) + '<span class="unit">%</span>') + '</div><h3>Effects</h3><div class="list">' +
       row(tog("Snow") + label("Snow")) + row(tog("Sparks") + label("Sparks on click")) + row(tog("Rainbow") + label("Rainbow", "Cycles the accent colour")) + '</div><p style="margin-top:12px">Effects run only while this menu is open.</p>';
   },
   "Macros": function () {
@@ -512,10 +459,13 @@ function ink(hex) {
 function theme(hex) {
   var c = "#" + hex, t = ink(hex), pic = o("MenuFile"), dark = o("MenuTint")/100;
   var lite = t == "#fff" ? "rgb(" + [0,1,2].map(function(n) {return 105 + Math.floor(part(hex,n) * .58);}).join(",") + ")" : c;
-  var css = "#nav button.on,.btn.hot,.key.wait,.tog.on{background-color:" + c + ";border-color:" + c + ";color:" + t + "}" +
-    ".tog.on:after{background:" + t + "}.pigment{fill:" + lite + "}#headline i,h3:before,.crest,.empty .icon,#saved .icon,.note .icon,.slot,.theme.on .icon{color:" + lite + "}" +
-    ".txt:focus,.num.foc,.said,.theme.on{border-color:" + lite + "}.keys button:focus{outline-color:" + lite + "}.keys .on:focus,.keys .hot:focus{outline-color:" + t + "}.keys .theme:focus,.keys .seg button:focus{outline-color:#fff}";
-  if (pic) css += "body{background:linear-gradient(rgba(9,12,18," + dark + "),rgba(9,12,18," + dark + ")),url('pictures/" + pic + "') center/cover}#poster{background:rgba(9,12,18,.65)}#side{background:rgba(9,12,18,.78)}.list{background:rgba(25,29,36,.92)}.more{background:rgba(14,17,22,.78)}#main{background:rgba(10,13,18,.18)}p,h3,.bar,.topline{color:#fff;text-shadow:0 1px 3px #000,0 0 4px #000}";
+  var light = .3 * part(hex,0) + .59 * part(hex,1) + .11 * part(hex,2) > 165;
+  var glow = [0,1,2].map(function (n) { return part(hex,n); }).join(",");
+  var css = ".btn.hot,.key.wait,.tog.on{background-color:" + c + ";border-color:" + c + ";color:" + t + "}.tog.on:after{background:" + (light ? "#14161b" : "#fff") + "}" +
+    ".pigment{fill:" + lite + "}#line{background:" + lite + "}#nav .on .icon,.crest,.empty .icon,#saved .icon,.note .icon,.slot,.theme .icon{color:" + lite + "}" +
+    "#glow{background:radial-gradient(ellipse 620px 210px at 50% -40px,rgba(" + glow + ",.14),rgba(" + glow + ",0))}.said{background:rgba(" + glow + ",.13)}" +
+    ".txt:focus{border-color:" + lite + "}.num.foc{box-shadow:0 0 0 1px " + lite + "}.keys button:focus{outline-color:" + lite + "}.keys .on:focus,.keys .hot:focus{outline-color:#fff}";
+  if (pic) css += "body{background:linear-gradient(rgba(9,10,14," + dark + "),rgba(9,10,14," + dark + ")),url('pictures/" + pic + "') center/cover}#tabs,#top{background:rgba(9,10,14,.78)}.list,.guide,.empty,.empty + div{background:rgba(20,22,28,.93)}.more{background:rgba(14,16,20,.7)}p,h3,.topline,.note{color:#fff;text-shadow:0 1px 3px #000,0 0 4px #000}";
   var el = document.getElementById("theme"); if (el.textContent != css) el.textContent = css;
 }
 var flakes = [], bits = [], fxTimer = 0, hueTimer = 0, hue = 0, fxc = document.getElementById("fx").getContext("2d");
@@ -524,8 +474,8 @@ function rainbow() {
   theme([0, 8, 4].map(function (n) { var k = (n + hue / 30) % 12, v = .6 - .35 * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return ("0" + Math.round(v * 255).toString(16)).slice(-2); }).join(""));
 }
 function fxDraw() {
-  fxc.clearRect(0, 0, 780, 620); fxc.fillStyle = "rgba(236,241,255,.32)";
-  flakes.forEach(function (s) { s.y += s.v; s.x += Math.sin(s.y / 40) * .4; if (s.y > 624) { s.y = -4; s.x = Math.random() * 780; } fxc.beginPath(); fxc.arc(s.x, s.y, s.r, 0, 7); fxc.fill(); });
+  fxc.clearRect(0, 0, 960, 660); fxc.fillStyle = "rgba(236,241,255,.32)";
+  flakes.forEach(function (s) { s.y += s.v; s.x += Math.sin(s.y / 40) * .4; if (s.y > 664) { s.y = -4; s.x = Math.random() * 960; } fxc.beginPath(); fxc.arc(s.x, s.y, s.r, 0, 7); fxc.fill(); });
   bits = bits.filter(function (b) { return --b.life > 0; });
   bits.forEach(function (b) { b.x += b.dx; b.y += b.dy; b.dy += .25; fxc.fillStyle = "#" + o("Accent"); fxc.globalAlpha = b.life / 18; fxc.fillRect(b.x, b.y, 3, 2); fxc.globalAlpha = 1; });
   if (!flakes.length && !bits.length) { clearInterval(fxTimer); fxTimer = 0; }
@@ -533,7 +483,7 @@ function fxDraw() {
 // on = the menu is visible. Everything stops when it closes.
 function fx(on) {
   var snow = on && o("Snow") == 1, colours = on && o("Rainbow") == 1;
-  if (!snow) flakes = []; else while (flakes.length < 40) flakes.push({x: Math.random() * 780, y: Math.random() * 620, r: .65 + Math.random() * 1.3, v: .5 + Math.random() * 1.3});
+  if (!snow) flakes = []; else while (flakes.length < 40) flakes.push({x: Math.random() * 960, y: Math.random() * 660, r: .65 + Math.random() * 1.3, v: .5 + Math.random() * 1.3});
   if (!on) bits = [];
   if (snow && !fxTimer) fxTimer = setInterval(fxDraw, 33);
   if (!on && fxTimer) fxDraw();
@@ -599,22 +549,54 @@ document.addEventListener("mouseup",function() { if (dragging && document.releas
 rail.onlosecapture = function() { dragging = false; };
 document.addEventListener("keydown",function(e) { if (e.keyCode == 9) document.body.className = "keys"; });
 document.addEventListener("mousedown",function() { document.body.className = ""; });
+// The page that each group opens: the one you had open there last.
+var lastOf = {Combat: "Features", Setup: "Warnings", Display: "On screen"};
+// Puts the cards of a page in two columns. A card that would get much taller that way keeps the full width.
+function arrange() {
+  if (/^(On screen|Macros|Rules|Profiles|Pictures|Screen check)$/.test(page)) { main.firstChild.className += " block plain"; return; }
+  var box = main.firstChild, kids = [].slice.call(box.children), blocks = [], b = null, run = [];
+  kids.forEach(function (e) {
+    var text = e.tagName == "P", bare = b && b.children.length == 1 && b.firstChild.tagName == "H3";
+    if (!b || e.tagName == "H3" || e.className == "topline" || b.text || (text && !bare)) {
+      b = document.createElement("div"); b.className = "block"; b.text = text; blocks.push(b); box.appendChild(b);
+    }
+    b.appendChild(e);
+  });
+  blocks.forEach(function (x) {
+    if (x.text || x.firstChild.className == "topline" || x.firstChild.className == "samples") return;
+    var full = x.offsetHeight; x.style.width = "444px"; x.half = x.offsetHeight <= full * 1.3; x.style.width = "";
+  });
+  function flush(next) {
+    if (run.length > 1) {
+      var cols = document.createElement("div"), a = document.createElement("div"), c = document.createElement("div");
+      cols.className = "cols"; a.className = c.className = "col"; cols.appendChild(a); cols.appendChild(c); box.insertBefore(cols, run[0]);
+      run.forEach(function (x) { (a.offsetHeight <= c.offsetHeight ? a : c).appendChild(x); });
+    }
+    run = [];
+  }
+  blocks.forEach(function (x) { if (x.half) run.push(x); else flush(); });
+  flush();
+}
 var previous = "", switched = "", lastEditor = "";
 function render() {
   var top = main.scrollTop, changed = previous != page, a = document.activeElement, restore = a && a.tagName == "BUTTON" && document.body.className == "keys";
   if (changed) {
     previous = page;
-    nav.innerHTML = pages.map(function(p,i) {
-      return (i === 0 || i === 4 || i === 10 ? '<div class="division">' + section(i) + '</div>' : '') +
-        '<button class="' + (p == page ? "on" : "") + '" aria-current="' + (p == page ? "page" : "false") + '" data-do="page" data-id="' + p + '">' + icon(p) + p + '</button>';
+    var group = section(pages.indexOf(page));
+    nav.innerHTML = pages.filter(function (p, i) { return section(i) == group; }).map(function (p) {
+      return '<button class="' + (p == page ? "on" : "") + '" aria-current="' + (p == page ? "page" : "false") + '" data-do="page" data-id="' + p + '">' + icon(p,17) + p + '</button>';
     }).join("");
-    document.getElementById("headline").innerHTML = '<small>MO Macro<i></i> ' + section(pages.indexOf(page)) + '</small><h2>' + page + '</h2>';
+    lastOf[group] = page;
+    document.getElementById("groups").innerHTML = sections.map(function (s) { return '<button class="' + (s == group ? "on" : "") + '" data-do="page" data-id="' + lastOf[s] + '">' + s + '</button>'; }).join("");
+    var tab = nav.querySelector(".on"), line = document.getElementById("line");
+    line.style.left = nav.offsetLeft + tab.offsetLeft + 12 + "px"; line.style.width = tab.offsetWidth - 26 + "px";
   }
-  document.getElementById("saved").innerHTML = icon("badge",33) + '<b title="' + esc(D.profile) + '">' + esc(D.profile) + '</b><small>Saved automatically</small>';
+  document.getElementById("saved").innerHTML = '<button data-do="page" data-id="Profiles" title="' + esc(D.profile) + '">' + icon("badge",22) + '<b>' + esc(D.profile) + '</b><small>Saved automatically</small></button>';
   main.className = page == "Skills" || page == "Menu look" ? "compact" : "";
   var editor = page == "Macros" ? mac : page == "On screen" ? opened : "";
   main.innerHTML = '<div class="' + (changed ? 'content ' : editor && editor != lastEditor ? 'unfold ' : '') + (page == "Skills" ? "skills" : "") + '">' + draw[page]() + '</div>';
   lastEditor = editor;
+  arrange();
   if (page == "Screen check") showCheck(seen);
   var buttons = main.querySelectorAll("button"), j, b, target;
   for (j = 0; j < buttons.length; j++) {

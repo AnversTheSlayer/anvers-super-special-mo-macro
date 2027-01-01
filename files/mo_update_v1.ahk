@@ -1,7 +1,7 @@
 ﻿#Requires AutoHotkey v1.1.33+
 ; Updates: looks at the start whether a newer version was published, checks every file and installs it.
 ; The lines below are filled in by publish.py. Without an address nothing is looked up.
-global VERSION := 9
+global VERSION := 10
 global UPDATE_URL := "https://raw.githubusercontent.com/AnversTheSlayer/anvers-super-special-mo-macro/main/"
 global NEWS := {}
 NEWS[1] := "First version"
@@ -13,6 +13,7 @@ NEWS[6] := "Fixed: with the settings window open, the display stayed on top of o
 NEWS[7] := "New: Auto train page. Starts the game's own Macro training for you, and swaps servers through the game's server list by region and player limit, then presses Play and trains again. Can swap when attacked or reconnect while away. Discord alerts can ping your user ID."
 NEWS[8] := "New: Gym training page, based on Cream's Macro. Trains striking, bench, squat, durability, treadmill and running, eats by itself, runs from attackers, Discord reports, 15 second clips, player list film. New and little tested in the real game, so stay near at first."
 NEWS[9] := "New: the switch for automatic updates is now at the top of the Features page. Fixed: switching it off now also stops an update that is already on its way. Check now still works when it is off."
+NEWS[10] := "New look for the settings menu: a bigger window, tabs at the top instead of the sidebar, rounded cards in two columns and a calmer style. All settings are still there."
 global Upd := {text: ""}
 
 UpdateStart() {
